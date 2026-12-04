@@ -1,9 +1,11 @@
 package com.tablecompanion.desktop
 
 import com.tablecompanion.HostConfig
+import com.tablecompanion.auth.GmSessions
 import java.awt.Desktop
 import java.net.URI
 import java.nio.file.Path
+import kotlin.concurrent.thread
 
 fun main(args: Array<String>) {
     val root = Path.of("").toAbsolutePath()
@@ -17,7 +19,9 @@ fun main(args: Array<String>) {
 
     val host = TableCompanion(config)
     val session = host.store.session()
-    val gmUrl = "${host.url}/api/gm/login?t=${host.gmToken}"
+    // A one-time address: nothing that lives in a file or a browser history is enough
+    // to sign in on its own. Run the host again for a new one.
+    val gmUrl = host.runtime.gmLink()
 
     println(
         """
@@ -27,9 +31,13 @@ fun main(args: Array<String>) {
         |  Players join at : ${host.url}
         |  Join code      : ${session.joinCode}
         |  GM console     : $gmUrl
-        |  Data folder    : ${config.dataDir}
+        |  Certificate    : ${host.runtime.certificateFingerprint}
         |
-        |  Everyone must accept the self-signed certificate warning once.
+                |  The GM console link works once, for ${GmSessions.TICKET_SECONDS / 60} minutes; type g
+        |  and press Enter for a fresh one.
+        |  Everyone must accept the self-signed certificate warning once, and a player
+        |  can compare that warning's fingerprint with the line above.
+        |  Data folder    : ${config.dataDir}
         |  Press Ctrl+C to stop hosting.
         |""".trimMargin(),
     )
@@ -38,6 +46,24 @@ fun main(args: Array<String>) {
         runCatching {
             if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI(gmUrl))
         }.onFailure { println("Could not open a browser automatically: ${it.message}") }
+    }
+
+    // `start` owns this thread, so a small daemon reads the keyboard: a one-time link
+    // expires while the table is playing, and restarting the host to print another would
+    // drop everybody at the table.
+    thread(isDaemon = true, name = "gm-console") {
+        println("  Type g and press Enter for a fresh GM console link.")
+        print("  > ")
+        System.out.flush()
+        while (true) {
+            val line = readLine()?.trim()?.lowercase() ?: break
+            when (line) {
+                "", "g", "gm", "link" -> println("GM console     : ${host.runtime.gmLink()}")
+                else -> println("Type g for a fresh GM console link.")
+            }
+            print("  > ")
+            System.out.flush()
+        }
     }
 
     host.start(wait = true)

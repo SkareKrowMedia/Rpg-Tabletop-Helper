@@ -13,7 +13,8 @@ object HostHolder {
         val message: String,
         val url: String? = null,
         val joinCode: String? = null,
-        val gmToken: String? = null,
+        /** A one-time GM console address, refreshed by the service every minute. */
+        val gmLink: String? = null,
     )
 
     @Volatile
@@ -26,4 +27,8 @@ object HostHolder {
     /** Set by the service while hosting; the activities call it to drop seen notifications. */
     @Volatile
     var clearAlerts: (() -> Unit)? = null
+
+    /** Mints a fresh console link now, so the screen never shows an expired one. */
+    @Volatile
+    var refreshGmLink: (() -> Unit)? = null
 }

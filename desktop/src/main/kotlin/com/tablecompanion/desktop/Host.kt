@@ -4,7 +4,6 @@ import com.tablecompanion.HostConfig
 import com.tablecompanion.HostRuntime
 import com.tablecompanion.installTableCompanion
 import com.tablecompanion.db.JdbcDb
-import com.tablecompanion.net.Tls
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.engine.sslConnector
@@ -22,11 +21,10 @@ class TableCompanion(val config: HostConfig) {
     val hub get() = runtime.hub
     val ip get() = runtime.ip
     val url get() = runtime.url
-    val gmToken get() = runtime.gmToken
     val api get() = runtime.api
 
     fun start(wait: Boolean = true): EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration> {
-        val material = Tls.ensure(config.dataDir.toFile(), runtime.ip)
+        val material = runtime.tls
         val port = config.port
 
         val engine = embeddedServer(

@@ -7,6 +7,8 @@ import io.ktor.network.tls.extensions.SignatureAlgorithm
 import java.io.File
 import java.net.InetAddress
 import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.Certificate
 import javax.security.auth.x500.X500Principal
 
 /**
@@ -30,7 +32,13 @@ object Tls {
 
     private const val DAYS_VALID = 3650L
 
-    data class Material(val keyStore: KeyStore, val alias: String, val password: CharArray)
+    /** [fingerprint] is SHA-256 of the certificate, printed for players to compare. */
+    data class Material(
+        val keyStore: KeyStore,
+        val alias: String,
+        val password: CharArray,
+        val fingerprint: String,
+    )
 
     fun ensure(dataDir: File, ip: String): Material {
         val dir = File(dataDir, "tls").apply { mkdirs() }
@@ -50,8 +58,18 @@ object Tls {
             sanFile.outputStream().use { it.write(san.toByteArray()) }
         }
 
-        return Material(loadKeyStore(store), ALIAS, PASSWORD.toCharArray())
+        val keyStore = loadKeyStore(store)
+        return Material(keyStore, ALIAS, PASSWORD.toCharArray(), fingerprint(keyStore.getCertificate(ALIAS)))
     }
+
+    /**
+     * The same value a player's device shows when it asks about the certificate for the
+     * first time, so the two can be read out loud and compared.
+     */
+    private fun fingerprint(certificate: Certificate?): String =
+        certificate?.let { MessageDigest.getInstance("SHA-256").digest(it.encoded) }
+            ?.joinToString(":") { byte -> "%02X".format(byte.toInt() and 0xFF) }
+            .orEmpty()
 
     /**
      * The key store type follows the platform default (PKCS12 on a JDK, BKS on Android),

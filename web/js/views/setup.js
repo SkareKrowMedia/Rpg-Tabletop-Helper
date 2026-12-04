@@ -35,7 +35,14 @@ export async function context() {
 
 function view(paint) {
   const wrapper = el('div');
-  wrapper.append(themeCard(paint), racesCard(paint), conditionsCard(paint), importsCard(paint), sessionCard(paint));
+  wrapper.append(
+    themeCard(paint),
+    racesCard(paint),
+    conditionsCard(paint),
+    importsCard(paint),
+    securityCard(),
+    sessionCard(paint),
+  );
   return wrapper;
 }
 
@@ -329,6 +336,56 @@ function importsCard(paint) {
 
     card.append(block);
   }
+
+  return card;
+}
+
+function securityCard() {
+  const card = el('div', { class: 'card' });
+  card.append(
+    el('h3', { text: 'Who can be the Game Master' }),
+    el('p', {
+      class: 'meta',
+      text: 'The console address the host shows works once, for a couple of minutes, and only ' +
+        'starts a session in this browser. Nobody needs to type the long-lived token anywhere.',
+    }),
+  );
+
+  const fingerprint = state.gm?.host?.certificateFingerprint;
+  if (fingerprint) {
+    card.append(
+      el('p', { class: 'meta' }, [
+        el('span', { text: 'Certificate SHA-256: ' }),
+        el('code', { text: fingerprint }),
+      ]),
+      el('p', {
+        class: 'meta',
+        text: 'A player can read this out and compare it with the fingerprint their device shows ' +
+          'the first time it trusts the host, so a hostile device on the same Wi-Fi cannot ' +
+          'quietly take the host’s place.',
+      }),
+    );
+  }
+
+  card.append(
+    el('div', { class: 'row' }, [
+      btn('Rotate GM token', async () => {
+        const sure = window.confirm(
+          'Rotate the GM token? It is written to gm-token.txt again and every other browser is ' +
+            'signed out. This one keeps working.',
+        );
+        if (!sure) return;
+        try {
+          const result = await api.gm.rotateToken();
+          toast(result.message || 'New GM token written.');
+          state.gm = await api.gm.state();
+          location.reload();
+        } catch (error) {
+          toast(error.message);
+        }
+      }, { class: 'btn' }),
+    ]),
+  );
 
   return card;
 }

@@ -85,6 +85,16 @@ fun Route.gmRoutes(api: Api) {
         }
     }
 
+    // The master token was copied into a browser once, so the console can replace it:
+    // the new token is written to gm-token.txt, every other browser is signed out, and
+    // this one keeps working with a fresh session.
+    post("/api/gm/rotate") {
+        if (!call.requireGm(api)) return@post
+        api.gm.rotate()
+        call.setAuthCookie(GM_COOKIE, api.gm.mintSession(), GM_COOKIE_SECONDS)
+        call.respond(OkResponse(message = "New GM token written. Other browsers are signed out."))
+    }
+
     // ---------- join / new character approvals ----------
 
     post("/api/gm/requests/{id}/approve") {
@@ -736,6 +746,7 @@ fun gmState(api: Api): GmState {
             sessionStartedAt = session.startedAt,
             qrUrl = "/api/qr.png",
             stoppable = api.onStopHosting != null,
+            certificateFingerprint = api.certificateFingerprint,
         ),
         players = players,
         pending = pending,

@@ -142,6 +142,14 @@ export async function clearOfflineCache() {
   } catch {
     // Cache storage unavailable; the localStorage copy is already gone.
   }
+  try {
+    // The worker serves what it cached to whoever holds this browser, so a phone that is
+    // no longer at the table must not keep one running either.
+    const registrations = await navigator.serviceWorker?.getRegistrations?.();
+    await Promise.all((registrations ?? []).map((registration) => registration.unregister()));
+  } catch {
+    // No service worker in this browser, or it is already gone.
+  }
 }
 
 if (typeof window !== 'undefined') {

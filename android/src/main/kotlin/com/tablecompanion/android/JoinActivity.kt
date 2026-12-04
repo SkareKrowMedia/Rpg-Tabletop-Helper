@@ -208,6 +208,20 @@ class JoinActivity : Activity() {
             hideProblem()
         }
 
+        /**
+         * The page keeps the native bridge attached, so it only ever runs from the host the
+         * GM typed: a link to somewhere else would take the bridge with it.
+         */
+        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+            val target = request?.url ?: return true
+            if (target.host == hostName) return false
+            showProblem(
+                "Only the table's own address can open here. A link to " +
+                    "${target.host.orEmpty()} was stopped.",
+            )
+            return true
+        }
+
         override fun onPageFinished(view: WebView?, url: String?) {
             // A notification was tapped: once the page is up, show the conversation.
             if (openMessages) {

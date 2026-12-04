@@ -57,6 +57,9 @@ async function boot() {
     // An answer of any kind means the host is there and this device is signed out.
     // No answer at all means the host is away, so reopen what this device last read.
     if (error.status) {
+      // A device whose player was removed keeps nothing: the host has just said this
+      // device is not signed in, so the copy scoped to that player goes too.
+      if (error.status === 401) await clearOfflineCache();
       showJoin(code);
       return;
     }
@@ -271,7 +274,8 @@ async function renderTab() {
     clear(main);
     main.append(el('p', { class: 'error', text: error.message }));
     if (error.status === 401) {
-      location.reload();
+      await clearOfflineCache();
+      location.replace('/');
     }
   } finally {
     rendering = false;
@@ -517,7 +521,10 @@ async function handleEvent(event) {
   if (event.type === 'ready') return;
 
   if (event.type === 'access.revoked') {
-    location.reload();
+    // Removed from the table: the cached messages and notes belong to the session that
+    // just ended, so a borrowed phone does not keep reading them afterwards.
+    await clearOfflineCache();
+    location.replace('/');
     return;
   }
 

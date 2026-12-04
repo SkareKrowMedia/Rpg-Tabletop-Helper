@@ -86,11 +86,9 @@ class DeviceAlerts(private val context: Context) : HostAlerts {
 
     /** Tapping a notification goes straight to the GM console, signed in. */
     private fun openConsole(): PendingIntent {
-        val state = HostHolder.state
-        val token = state.gmToken
-        val console = state.url?.takeIf { token != null }?.let { url ->
-            "$url/api/gm/login?t=$token"
-        }
+        // The service keeps this address fresh: a ticket minted when the notification was
+        // posted would already have expired by the time somebody tapped it.
+        val console = HostHolder.state.gmLink
         val intent = if (console != null) {
             Intent(context, JoinActivity::class.java).putExtra(JoinActivity.EXTRA_URL, console)
         } else {

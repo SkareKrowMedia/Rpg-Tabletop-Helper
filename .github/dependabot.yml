@@ -1,0 +1,17 @@
+# Weekly checks so a known CVE in Ktor, sqlite-jdbc or logback arrives as a pull request
+# instead of waiting to be noticed.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      ktor:
+        patterns:
+          - "io.ktor:*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

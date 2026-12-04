@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var startStop: Button
     private lateinit var copyLink: Button
+    private lateinit var newGmLink: Button
     private lateinit var reloadData: Button
     private lateinit var battery: Button
     private lateinit var qrView: ImageView
@@ -86,6 +87,14 @@ class MainActivity : Activity() {
             setOnClickListener { copyJoinInfo() }
         }
         column.addView(copyLink)
+
+        // The GM console address is single-use, so it is minted when it is wanted
+        // rather than shown as a permanent link.
+        newGmLink = Button(this).apply {
+            text = "Open the GM console"
+            setOnClickListener { HostHolder.refreshGmLink?.invoke() }
+        }
+        column.addView(newGmLink)
 
         qrView = ImageView(this).apply {
             adjustViewBounds = true
@@ -251,7 +260,7 @@ class MainActivity : Activity() {
 
         // The screen is polled every second; only touch the views when something changed, so
         // the UI stays idle for accessibility and does not redraw a static page forever.
-        val signature = "${state.running}|${state.url}|${state.joinCode}|${state.message}|$exempt"
+        val signature = "${state.running}|${state.url}|${state.joinCode}|${state.message}|${state.gmLink}|$exempt"
         if (signature == lastSignature) return
         lastSignature = signature
 
@@ -259,6 +268,7 @@ class MainActivity : Activity() {
 
         val hosting = state.running && state.url != null && state.joinCode != null
         copyLink.visibility = if (hosting) View.VISIBLE else View.GONE
+        newGmLink.visibility = if (hosting) View.VISIBLE else View.GONE
         reloadData.visibility = if (hosting) View.VISIBLE else View.GONE
 
         battery.visibility = if (exempt) View.GONE else View.VISIBLE
@@ -269,10 +279,13 @@ class MainActivity : Activity() {
                 |
                 |Join URL   : ${state.url}
                 |Join code  : ${state.joinCode}
-                |GM console : ${state.url}/api/gm/login?t=${state.gmToken}
+                |GM console : ${state.gmLink ?: "(no link yet)"}
                 |
                 |Scan the code below, or type the address on another device.
                 |(accept the certificate warning once)
+                |
+                |The GM console link works once, for a couple of minutes; this screen
+                |replaces it each minute.
                 |
                 |Hosting keeps running when the screen turns off.
                 |""".trimMargin()

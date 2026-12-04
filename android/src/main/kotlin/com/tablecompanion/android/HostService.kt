@@ -19,7 +19,6 @@ import com.tablecompanion.HostConfig
 import com.tablecompanion.HostRuntime
 import com.tablecompanion.android.db.AndroidDb
 import com.tablecompanion.installTableCompanion
-import com.tablecompanion.net.Tls
 import com.tablecompanion.seed.SampleData
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
@@ -38,9 +37,29 @@ class HostService : Service() {
     @Volatile
     private var starting = false
     private var alerts: DeviceAlerts? = null
+    @Volatile
+    private var runtime: HostRuntime? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * A console link works once, for a couple of minutes, so the screen refreshes it while
+     * the tablet sits on the table and the GM may look at it at any moment.
+     */
+    private val gmLinkTicker = object : Runnable {
+        override fun run() {
+            publishGmLink()
+            main.postDelayed(this, 60_000)
+        }
+    }
+
+    private fun publishGmLink() {
+        val runtime = runtime ?: return
+        val state = HostHolder.state
+        if (!state.running) return
+        HostHolder.state = state.copy(gmLink = runtime.gmLink())
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -76,7 +95,7 @@ class HostService : Service() {
                     webDir = dataDir.toPath(),
                     webContent = AssetWebContent(assets),
                 )
-                val runtime = HostRuntime(
+                val hostRuntime = HostRuntime(
                     config,
                     AndroidDb(File(dataDir, "campaign.db")),
                     DeviceAlerts(applicationContext).also { alerts = it },
@@ -84,10 +103,11 @@ class HostService : Service() {
                     // show the app's quick settings tile.
                     onStopHosting = { main.post { stopHosting() } },
                 )
-                SampleData.seed(runtime.store) { name ->
+                runtime = hostRuntime
+                SampleData.seed(hostRuntime.store) { name ->
                     runCatching { assets.open(name).use { it.readBytes() } }.getOrNull()
                 }
-                val material = Tls.ensure(dataDir, runtime.ip)
+                val material = hostRuntime.tls
                 val server = embeddedServer(
                     factory = Netty,
                     configure = {
@@ -102,7 +122,7 @@ class HostService : Service() {
                         }
                     },
                 ) {
-                    installTableCompanion(runtime.api)
+                    installTableCompanion(hostRuntime.api)
                 }
                 server.start(wait = false)
                 // The button in the notification can stop hosting while this thread is still
@@ -114,19 +134,21 @@ class HostService : Service() {
                 engine = server
 
                 HostHolder.reloadSampleData = {
-                    SampleData.reload(runtime.store) { name ->
+                    SampleData.reload(hostRuntime.store) { name ->
                         runCatching { assets.open(name).use { it.readBytes() } }.getOrNull()
                     }
                 }
                 HostHolder.clearAlerts = { alerts?.clear() }
+                HostHolder.refreshGmLink = { publishGmLink() }
 
                 HostHolder.state = HostHolder.State(
                     running = true,
                     message = "Hosting.",
-                    url = runtime.url,
-                    joinCode = runtime.store.session().joinCode,
-                    gmToken = runtime.gmToken,
+                    url = hostRuntime.url,
+                    joinCode = hostRuntime.store.session().joinCode,
+                    gmLink = hostRuntime.gmLink(),
                 )
+                main.postDelayed(gmLinkTicker, 60_000)
                 updateNotification()
                 HostTileService.refresh(this@HostService)
             } catch (error: Throwable) {
@@ -143,10 +165,13 @@ class HostService : Service() {
 
     private fun stopHosting() {
         starting = false
+        main.removeCallbacks(gmLinkTicker)
         engine?.stop(500, 1_000)
         engine = null
+        runtime = null
         HostHolder.reloadSampleData = null
         HostHolder.clearAlerts = null
+        HostHolder.refreshGmLink = null
         alerts?.clear()
         alerts = null
         releaseLocks()
@@ -157,10 +182,13 @@ class HostService : Service() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(gmLinkTicker)
         engine?.stop(500, 1_000)
         engine = null
+        runtime = null
         HostHolder.reloadSampleData = null
         HostHolder.clearAlerts = null
+        HostHolder.refreshGmLink = null
         alerts = null
         releaseLocks()
         super.onDestroy()

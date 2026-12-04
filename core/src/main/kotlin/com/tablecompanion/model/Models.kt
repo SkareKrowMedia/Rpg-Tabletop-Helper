@@ -300,6 +300,8 @@ data class HostInfo(
     val qrUrl: String = "/api/qr.png",
     /** True when the host can be stopped from the GM console (the tablet host). */
     val stoppable: Boolean = false,
+    /** SHA-256 of the host's certificate, shown so players can compare it. */
+    val certificateFingerprint: String = "",
 )
 
 @Serializable

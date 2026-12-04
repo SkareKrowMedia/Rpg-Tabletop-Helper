@@ -98,6 +98,7 @@ export const api = {
     retire: (id) => request('POST', `/api/gm/characters/${id}/retire`),
     pauseParty: (paused) => request('POST', '/api/gm/party-chat', { paused }),
     newJoinCode: () => request('POST', '/api/gm/join-code/regenerate'),
+    rotateToken: () => request('POST', '/api/gm/rotate'),
 
     conditions: () => request('GET', '/api/gm/conditions'),
     addCondition: (kind, name) => request('POST', '/api/gm/conditions', { kind, name }),

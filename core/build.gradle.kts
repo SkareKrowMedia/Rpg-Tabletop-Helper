@@ -24,8 +24,8 @@ dependencies {
     api("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
     api("io.ktor:ktor-server-status-pages:$ktorVersion")
     api("io.ktor:ktor-server-call-logging:$ktorVersion")
-
-
+    api("io.ktor:ktor-server-default-headers:$ktorVersion")
+    api("io.ktor:ktor-server-body-limit:$ktorVersion")
 
     api("com.google.zxing:core:3.5.3")
 }

@@ -227,6 +227,20 @@ class PlayerStore(private val db: Db) {
         connection.update("UPDATE player_devices SET last_seen_at = ? WHERE id = ?", now(), id)
     }
 
+    /**
+     * Moves a device to a new secret once its join is approved, so the token the page
+     * polled with never becomes the device's cookie. The old hash has to still be the one
+     * on the row, which keeps two overlapping polls from overwriting each other.
+     */
+    fun rotateDevice(deviceId: Long, oldHash: String, newHash: String): Boolean = db.read { connection ->
+        connection.update(
+            "UPDATE player_devices SET token_hash = ? WHERE id = ? AND token_hash = ?",
+            newHash,
+            deviceId,
+            oldHash,
+        ) > 0
+    }
+
     fun devicesForPlayer(playerId: Long): List<DeviceRow> = db.read { connection ->
         connection.query("SELECT * FROM player_devices WHERE player_id = ? ORDER BY id", playerId) { row ->
             DeviceRow(

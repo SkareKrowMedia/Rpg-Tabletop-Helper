@@ -2,6 +2,7 @@ package com.tablecompanion.api
 
 import com.tablecompanion.AppJson
 import com.tablecompanion.HostConfig
+import com.tablecompanion.auth.GmSessions
 import com.tablecompanion.db.CharacterRow
 import com.tablecompanion.db.PlayerRow
 import com.tablecompanion.db.SessionRow
@@ -20,7 +21,9 @@ class Api(
     val hub: Hub,
     val config: HostConfig,
     val ip: String,
-    val gmTokenHash: String,
+    val gm: GmSessions,
+    /** Shown to the GM so players can compare it with the warning their device shows. */
+    val certificateFingerprint: String,
     val alerts: HostAlerts = HostAlerts.NONE,
     /**
      * Stops the host process itself when the GM asks from the browser. The Android host
