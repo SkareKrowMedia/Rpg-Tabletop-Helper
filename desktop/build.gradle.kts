@@ -7,7 +7,7 @@ group = "com.tablecompanion"
 version = "0.1.0"
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 application {
