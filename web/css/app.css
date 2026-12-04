@@ -1,0 +1,867 @@
+.hidden {
+  display: none !important;
+}
+
+.screen {
+  min-height: 100vh;
+}
+
+.centered {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  min-width: 0;
+}
+
+.card.narrow {
+  max-width: 26rem;
+  width: 100%;
+}
+
+.card h2,
+.card h3 {
+  margin-top: 0;
+}
+
+.notice {
+  background: var(--surface-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.6em 0.8em;
+  font-size: 0.92em;
+  opacity: 0.9;
+}
+
+.btn {
+  min-height: var(--tap);
+  padding: 0 1em;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.small {
+  min-height: 34px;
+  padding: 0 0.65em;
+  font-size: 0.86em;
+}
+
+.btn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- top bar ---------- */
+
+/* Header and section row travel together, so the row stays put while a long page scrolls. */
+.app-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.95em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.brand-mark {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+#brand-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 40vw;
+}
+
+/* ---------- section tiles ---------- */
+
+.tiles {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.55rem 0.6rem 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tiles::-webkit-scrollbar {
+  display: none;
+}
+
+.tile {
+  flex: 0 0 8.6rem;
+  min-height: 4.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tile:hover {
+  border-color: var(--accent);
+}
+
+.tile[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+  color: var(--accent);
+}
+
+.tile-label {
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.tiles-hint {
+  margin: 0 0.75rem 0.2rem;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
+.identity {
+  font-size: 0.86em;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12rem;
+}
+
+.icon-btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+}
+
+/* ---------- layout ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 290px;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  align-items: start;
+}
+
+.context,
+.side {
+  position: sticky;
+  top: calc(var(--head-h, 9rem) + 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem;
+  max-height: calc(100vh - var(--head-h, 9rem) - 1.2rem);
+  overflow-y: auto;
+}
+
+.context .btn,
+.side .btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Long reference text (Scriptora limits, shop descriptions) must wrap, never widen the column. */
+.layout > *,
+.main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---------- forms ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.92em;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.row > * {
+  flex: 1 1 8rem;
+}
+
+.row > .shrink {
+  flex: 0 0 auto;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  padding: 0 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.1em 0.55em;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  font-size: 0.76em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.pill.accent {
+  background: var(--accent);
+  color: #111;
+}
+
+.pill.danger {
+  background: var(--danger);
+  color: #111;
+}
+
+.pill.ok {
+  background: rgba(108, 192, 139, 0.16);
+  color: var(--ok);
+}
+
+/* ---------- content blocks ---------- */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.item {
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0;
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.item-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.item-head h3 {
+  margin: 0;
+}
+
+.prose {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: 0.82em;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+.scroll-list {
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+/* ---------- messages ---------- */
+
+.thread-row {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin-bottom: 0.9rem;
+}
+
+.msg.mine {
+  align-items: flex-end;
+}
+
+.msg-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+
+.msg-name {
+  font-weight: 600;
+}
+
+/* Each sender gets their own tinted name chip so a glance tells you who is talking. */
+.msg-name.who {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+}
+
+/* The dot on a thread or target chip matches that person's message colour. */
+.who-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.msg-bubble {
+  max-width: min(78%, 42rem);
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.msg.mine .msg-bubble {
+  background: var(--surface-strong);
+  border-color: var(--accent);
+}
+
+.msg.gm .msg-bubble {
+  border-left: 3px solid var(--accent);
+}
+
+.msg-time {
+  font-size: 0.76em;
+  opacity: 0.6;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+/* ---------- composer ---------- */
+
+.composer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.6rem 0.7rem;
+}
+
+.composer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.composer-tools select {
+  width: auto;
+  min-height: 38px;
+  padding: 0 0.6em;
+  font-size: 0.86em;
+}
+
+.composer textarea {
+  min-height: 4.2em;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  resize: none;
+}
+
+.composer textarea:focus-visible {
+  outline: none;
+}
+
+.composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.send-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  color: #111;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.badge-row {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- gm player panel ---------- */
+
+.player-row {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.player-row:hover strong {
+  color: var(--accent);
+}
+
+.player-row .meta {
+  display: block;
+  margin: 0.15rem 0 0;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: 0;
+}
+
+.dialog h4 {
+  margin: 0.8rem 0 0.35rem;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+/* ---------- bestiary traits ---------- */
+
+.trait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.25rem 0.6rem;
+  font-size: 0.82em;
+  margin-top: 0.4rem;
+}
+
+.trait {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.trait-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.trait-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- offline banner ---------- */
+
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-strong);
+  border-bottom: 1px solid var(--accent);
+  font-size: 0.9em;
+  text-align: center;
+}
+
+body.offline .btn.primary,
+body.offline .main input,
+body.offline .main textarea,
+body.offline .main select {
+  opacity: 0.55;
+}
+
+.icon-btn.leave {
+  padding: 0 0.7rem;
+  font-size: 0.86em;
+}
+
+/* The GM console stops the tablet host from here, since Fire OS has no tile for it. */
+#stop-host-btn {
+  padding: 0 0.7rem;
+  font-size: 0.86em;
+}
+
+/* The link to the host, said in the top bar on every section. */
+#link-status {
+  flex: 0 0 auto;
+}
+
+/* The Alerts button in the top bar shows whether notifications are on. */
+#alerts-btn {
+  padding: 0 0.7rem;
+  font-size: 0.86em;
+}
+
+.icon-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#alerts-btn.blocked {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  background: var(--surface-strong);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  z-index: 50;
+  max-width: 90vw;
+  backdrop-filter: blur(6px);
+}
+
+/* ---------- QR ---------- */
+
+.qr {
+  background: #fff;
+  padding: 0.4rem;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 220px;
+  display: block;
+  margin: 0.4rem auto;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.5rem;
+  }
+
+  /* Keep the conversation and the composer on one screen; only the thread scrolls. */
+  .msg-list {
+    max-height: 52vh;
+  }
+
+  .context,
+  .side {
+    position: fixed;
+    top: calc(var(--head-h, 9rem) + 0.5rem);
+    bottom: 0.5rem;
+    width: min(20rem, 86vw);
+    max-height: none;
+    z-index: 30;
+    /* As a drawer it sits over the page, so it cannot be see-through. */
+    background: var(--bg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.18s ease;
+  }
+
+  .context {
+    left: 0.5rem;
+    transform: translateX(calc(-100% - 1rem));
+  }
+
+  .context.open {
+    transform: none;
+  }
+
+  .side {
+    right: 0.5rem;
+    transform: translateX(calc(100% + 1rem));
+  }
+
+  .side.open {
+    transform: none;
+  }
+
+  .identity {
+    max-width: 8rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  /* Six controls do not fit one phone row; who you are is the least useful of them. */
+  .identity {
+    display: none;
+  }
+
+  /* Tighter chrome, so the header stays one row on a small phone. */
+  .topbar {
+    gap: 0.3rem;
+    padding: 0.35rem 0.4rem;
+  }
+
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #alerts-btn,
+  #stop-host-btn,
+  .icon-btn.leave {
+    padding: 0 0.5rem;
+    font-size: 0.8em;
+  }
+
+  .tile {
+    flex-basis: 7.4rem;
+  }
+
+  .scroll-list {
+    max-height: none;
+  }
+}
+
+/* ---- journal shelf ---- */
+
+.volume + .volume {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.volume-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.volume-head h3 {
+  margin: 0;
+}
+
+.volume-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.volume-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry:hover {
+  border-color: var(--accent);
+}
+
+.entry[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.stack .btn {
+  justify-content: center;
+  width: 100%;
+}
+
+.entry-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.entry-title {
+  font-weight: 600;
+}
+
+.entry .meta {
+  white-space: nowrap;
+}

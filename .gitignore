@@ -1,0 +1,14 @@
+.gradle/
+build/
+*/build/
+data/tls/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/sessions/
+data/gm-token.txt
+.cloud-attachments/
+.idea/
+*.iml
+local.properties
+.DS_Store

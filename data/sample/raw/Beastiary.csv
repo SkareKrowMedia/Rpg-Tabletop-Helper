@@ -1,0 +1,118 @@
+| Monster Stat Manual: Shadow and Light |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| This table provides the essential combat stats for all tiers of the Internal Trait monsters. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Note on Armor: - Natural: Innate toughness (hide, scales, stone). |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Physical: Worn armor (leather, bronze, scrap). |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Ethereal: Armor derived from spirit or shadow. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| None: No damage reduction beyond base agility. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Trait / Monster Name | Tier | Exp granted | Lvl | HP | AC | Primary Attack / Weapon | Indifference | Grief | Impatience | Wrath | Harshness | Malice | Distrust | Pride | Indulgence | Worldliness | Immorality | Deceit |
+| 1. Indifference |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Euphoria Tree | Sapling |  | 1 | 50 |  | Pollen attack, causes loss of desire to fight. Player becomes groggy and indifferent to anything going on around them. Just wants to sleep | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Euphoria Tree | Mature tree |  | 5 | 100 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Euphoria Tree | Elder Tree |  | 10 | 150 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Oak tree | Sapling |  | 1 | 75 |  | None, it�s just a tree | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Oak tree | Mature tree |  | 5 | 125 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Oak tree | Elder Tree |  | 10 | 175 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 2. Grief |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Anemophos |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Corrupted Anemophos |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 3. Impatience |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Elaphos | Juv |  | 1 | 25 | 13 | Bronze Needle (1d4+3 Piercing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Elpahos | Mat |  | 5 | 65 | 15 | Rapid Stabs (2d4+5 Piercing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Elaphos | Eld |  | 10 | 120 | 18 | Flurry of Strikes (3d6+7 Piercing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Kerynitis elaphos | Juv |  | 1 | 16 | 12 | Jagged Scraps (1d4+2 Slashing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Kerynitis elaphos | Mat |  | 5 | 70 | 14 | Frenzied Claws (2d4+4 Slashing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Kerynitis elaphos | Eld |  | 10 | 140 | 17 | Chaotic Shredding (3d6+6 Slashing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 4. Wrath |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Actodus Bear | Juv |  | 1 | 18 | 12 | Claw Swipe (1d8+2) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Actodus Bear | Mat |  | 5 | 35 | 14 | Bite (1d10+3) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Actodus Bear | Eld |  | 10 | 42 | 16 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Wrath Bear | Juv |  | 1 | 25 | 11 | Claw Swipe (1d8+3) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Wrath Bear | Mat |  | 5 | 38 | 13 | Bite (1d10+4) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Wrath Bear | Eld |  | 10 | 45 | 15 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 5. Harshness |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Fire Skeet |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Shadow-Skeet Swarm (4-6") |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 6. Malice |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Pigmy | child |  | 1 | 5 | 8 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Pigmy | adult |  | 5 | 15 | 10 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Pigmy | Elder |  | 10 | 12 | 10 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Goblin | child |  | 1 | 3 | 8 | See Goblin Entry | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Goblin | adult |  | 5 | 17 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Goblin | Elder |  | 10 | 14 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 7. Distrust |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Trapdoor Pit-Spider |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 8. Pride |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Corrupted Peacock |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 9. Indulgence |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Krommyon | Juv |  | 1 | 15 | 11 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  | Mat |  | 5 | 20 | 13 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  | Eld |  | 10 | 30 | 13 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Shadow Swine | Juv |  | 1 | 13 | 11 | bite 1d10 with a d10 chance for corruption | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  | Mat |  | 5 | 17 | 13 | charge 1d6 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  | Eld |  | 10 | 27 | 13 | gore 1d10+4 for unarmored players | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 10. Worldliness |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Raven |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Hoarder Raven |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 11. Immorality |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Wild Satyr (Light) | Juv |  | 1 | 20 | 12 | Club (1d4+2 Bludgeoning) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Wild Satyr (Light) | Mat |  | 5 | 65 | 14 | Ramming Horns (1d6+4 Bludgeoning) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Wild Satyr (Light) | Eld |  | 10 | 120 | 16 | Great Horns (2d6+6 Bludgeoning) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Blighted Maenad (Shadow) | Juv |  | 1 | 18 | 11 | Ritual Knife (1d6+2 Slashing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Blighted Maenad (Shadow) | Mat |  | 5 | 70 | 13 | Sharp Claws (2d6+4 Slashing) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Blighted Maenad (Shadow) | Eld |  | 10 | 140 | 16 | Cursed Talons (3d6+6 Necrotic) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 12. Deceit |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Great Eagle | Juv |  | 1 | 17 | 6 | Beak. +3 to hit, 6 (1d6 + 3) piercing Talons. +5 to hit, 10 (2d6 + 3) slashing | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Great Eagle | Mat |  | 5 | 26 | 13 | Beak. +5 to hit, 6 (1d6 + 3) piercing Talons. +5 to hit, 10 (2d6 + 3) slashing | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Great Eagle | Eld |  | 10 | 35 | 16 | Beak. +7 to hit, 6 (1d6 + 3) piercing Talons. +5 to hit, 10 (2d6 + 3) slashing | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Shadow Wraith | Juv |  | 1 | 19 | 5 | Beak. +2 to hit, 6 (1d6 + 4) piercing Talons. +5 to hit, 10 (2d6 + 4) slashing | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Shadow Wraith | Mat |  | 5 | 32 | 12 | Beak. +4 to hit, 6 (1d6 + 4) piercing Talons. +5 to hit, 10 (2d6 + 4) slashing | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Shadow Wraith | Eld |  | 10 | 39 | 14 | Beak. +6 to hit, 6 (1d6 + 4) piercing Talons. +5 to hit, 10 (2d6 + 4) slashing | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+|  |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark enemies |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Saurian foot soldier |  | 50 | 1 | 30 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Saurian foot soldier |  | 75 | 5 | 37 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Saurian foot soldier |  | 100 | 10 | 42 |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Saurian Undead | Mostly bones | 25 | 1 |  | 5 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Saurian Undead |  | 50 | 5 |  | 7 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Saurian Undead |  | 75 | 10 | 30 | 10 |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Elf |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Elf |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Elf |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Elf Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Elf Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Elf Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark human |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark human |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark human |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Human Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Human Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Human Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Dwarf |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Dwarf |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dark Dwarf |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dwarf Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dwarf Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Dwarf Undead |  |  |  |  |  |  | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
