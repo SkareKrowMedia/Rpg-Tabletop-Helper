@@ -92,7 +92,7 @@ class MainActivity : Activity() {
         // rather than shown as a permanent link.
         newGmLink = Button(this).apply {
             text = "Open the GM console"
-            setOnClickListener { HostHolder.refreshGmLink?.invoke() }
+            setOnClickListener { openGmConsole() }
         }
         column.addView(newGmLink)
 
@@ -230,6 +230,16 @@ class MainActivity : Activity() {
                 ),
             )
         }
+    }
+
+    /** The console in the app's own WebView, on an address that is spent as it opens. */
+    private fun openGmConsole() {
+        val url = HostHolder.refreshGmLink?.invoke()
+        if (url == null) {
+            toast("Start hosting first")
+            return
+        }
+        startActivity(Intent(this, JoinActivity::class.java).putExtra(JoinActivity.EXTRA_URL, url))
     }
 
     // ---------- joining ----------

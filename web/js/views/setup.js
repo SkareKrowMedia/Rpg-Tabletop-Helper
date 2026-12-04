@@ -346,8 +346,9 @@ function securityCard() {
     el('h3', { text: 'Who can be the Game Master' }),
     el('p', {
       class: 'meta',
-      text: 'The console address the host shows works once, for a couple of minutes, and only ' +
-        'starts a session in this browser. Nobody needs to type the long-lived token anywhere.',
+      text: 'There is no password to keep: the host mints a one-time console address, and only ' +
+        'that address starts a session in a browser. It is dead once used, and after a couple ' +
+        'of minutes either way.',
     }),
   );
 
@@ -369,16 +370,15 @@ function securityCard() {
 
   card.append(
     el('div', { class: 'row' }, [
-      btn('Rotate GM token', async () => {
+      btn('Sign out other browsers', async () => {
         const sure = window.confirm(
-          'Rotate the GM token? It is written to gm-token.txt again and every other browser is ' +
-            'signed out. This one keeps working.',
+          'Sign out every browser except this one? A browser that wants back in needs a fresh ' +
+            'console address from the host.',
         );
         if (!sure) return;
         try {
-          const result = await api.gm.rotateToken();
-          toast(result.message || 'New GM token written.');
-          state.gm = await api.gm.state();
+          const result = await api.gm.revokeSessions();
+          toast(result.message || 'Every other browser is signed out.');
           location.reload();
         } catch (error) {
           toast(error.message);

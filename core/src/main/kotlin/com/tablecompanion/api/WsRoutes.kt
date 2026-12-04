@@ -12,6 +12,13 @@ import io.ktor.websocket.readText
 
 fun Route.wsRoutes(api: Api) {
     webSocket("/ws") {
+        // Only this host's own page may listen: the socket is the live feed of the whole
+        // table, and it is not guarded by cookies alone.
+        if (!call.fromSameOrigin()) {
+            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Not this host's page"))
+            return@webSocket
+        }
+
         val isGm = call.isGm(api)
         val token = call.request.cookies[PLAYER_COOKIE]
         val device = token?.let { api.store.players.deviceByHash(Tokens.sha256(it)) }

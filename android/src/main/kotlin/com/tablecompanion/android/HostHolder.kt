@@ -28,7 +28,7 @@ object HostHolder {
     @Volatile
     var clearAlerts: (() -> Unit)? = null
 
-    /** Mints a fresh console link now, so the screen never shows an expired one. */
+    /** Mints a fresh console link now, or null when hosting is stopped. */
     @Volatile
-    var refreshGmLink: (() -> Unit)? = null
+    var refreshGmLink: (() -> String?)? = null
 }

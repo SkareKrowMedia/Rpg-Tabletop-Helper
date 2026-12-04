@@ -24,7 +24,7 @@ class HostRuntime(
     val ip: String = LanAddress.detect()
     val store: Store = Store(db, config.campaignName, config.sessionName)
     val hub: Hub = Hub(AppJson)
-    val gm: GmSessions = GmSessions(config.dataDir)
+    val gm: GmSessions = GmSessions()
     val tls: Tls.Material = Tls.ensure(config.dataDir.toFile(), ip)
 
     /** Shown on the GM screen, so a player can compare it with what their device asks about. */
@@ -34,8 +34,8 @@ class HostRuntime(
     val url: String = "https://$ip:${config.port}"
 
     /**
-     * A fresh single-use console address. The master token stays in gm-token.txt; a ticket
-     * only works once, for a couple of minutes, and minting a new one retires the old.
+     * A fresh single-use console address: it works once, for a couple of minutes, and
+     * minting a new one retires the address the screen was showing.
      */
     fun gmLink(): String = "$url/api/gm/login?t=${gm.mintTicket()}"
 }

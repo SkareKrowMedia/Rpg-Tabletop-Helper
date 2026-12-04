@@ -85,14 +85,13 @@ fun Route.gmRoutes(api: Api) {
         }
     }
 
-    // The master token was copied into a browser once, so the console can replace it:
-    // the new token is written to gm-token.txt, every other browser is signed out, and
-    // this one keeps working with a fresh session.
-    post("/api/gm/rotate") {
+    // Sessions are held per browser, so a tablet or phone left signed in can be cut off
+    // at once: every other one ends, and this browser keeps working on a new session.
+    post("/api/gm/sessions/revoke") {
         if (!call.requireGm(api)) return@post
-        api.gm.rotate()
+        api.gm.revokeSessions()
         call.setAuthCookie(GM_COOKIE, api.gm.mintSession(), GM_COOKIE_SECONDS)
-        call.respond(OkResponse(message = "New GM token written. Other browsers are signed out."))
+        call.respond(OkResponse(message = "Every other browser is signed out."))
     }
 
     // ---------- join / new character approvals ----------

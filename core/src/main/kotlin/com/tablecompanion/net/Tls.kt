@@ -66,10 +66,11 @@ object Tls {
      * The same value a player's device shows when it asks about the certificate for the
      * first time, so the two can be read out loud and compared.
      */
-    private fun fingerprint(certificate: Certificate?): String =
-        certificate?.let { MessageDigest.getInstance("SHA-256").digest(it.encoded) }
-            ?.joinToString(":") { byte -> "%02X".format(byte.toInt() and 0xFF) }
-            .orEmpty()
+    private fun fingerprint(certificate: Certificate?): String {
+        val der = certificate?.encoded ?: return ""
+        return MessageDigest.getInstance("SHA-256").digest(der)
+            .joinToString(":") { byte -> "%02X".format(byte.toInt() and 0xFF) }
+    }
 
     /**
      * The key store type follows the platform default (PKCS12 on a JDK, BKS on Android),

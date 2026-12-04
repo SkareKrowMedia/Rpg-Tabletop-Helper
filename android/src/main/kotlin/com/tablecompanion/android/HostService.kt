@@ -139,7 +139,10 @@ class HostService : Service() {
                     }
                 }
                 HostHolder.clearAlerts = { alerts?.clear() }
-                HostHolder.refreshGmLink = { publishGmLink() }
+                HostHolder.refreshGmLink = {
+                    publishGmLink()
+                    HostHolder.state.gmLink
+                }
 
                 HostHolder.state = HostHolder.State(
                     running = true,

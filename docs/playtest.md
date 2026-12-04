@@ -126,13 +126,12 @@ grep -nA 40 'FATAL EXCEPTION' tablet.log phone-a.log phone-b.log
 adb -s <serial> exec-out screencap -p > failure.png
 ```
 
-Save the campaign database and GM token while the failure is fresh (`run-as` reads the app's
-private folder without root):
+Save the campaign database while the failure is fresh (`run-as` reads the app's private
+folder without root):
 
 ```bash
 adb -s <tablet-serial> shell run-as com.tablecompanion.android ls -l files/host
 adb -s <tablet-serial> exec-out run-as com.tablecompanion.android cat files/host/campaign.db > tablet-campaign.db
-adb -s <tablet-serial> exec-out run-as com.tablecompanion.android cat files/host/gm-token.txt > tablet-gm-token.txt
 ```
 
 Check the `.db` size afterwards (`ls -l tablet-campaign.db`). If it looks truncated, take a backup

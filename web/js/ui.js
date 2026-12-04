@@ -12,6 +12,10 @@ export function el(tag, props = {}, children = []) {
       Object.assign(node.dataset, value);
     } else if (key.startsWith('on') && typeof value === 'function') {
       node.addEventListener(key.slice(2), value);
+    } else if (key === 'style') {
+      // Through the style object rather than setAttribute: the Content-Security-Policy
+      // allows styles set this way, and blocks them where they look like markup.
+      node.style.cssText = String(value);
     } else if (key === 'value' || key === 'checked' || key === 'disabled' || key === 'selected') {
       node[key] = value;
     } else {

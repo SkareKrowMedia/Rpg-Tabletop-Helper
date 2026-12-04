@@ -1,93 +1,76 @@
 package com.tablecompanion.auth
 
-import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The GM's way into the console.
  *
- * The token in `gm-token.txt` stays on the host and is never put in a URL. The address the
- * host shows carries a short-lived, single-use ticket instead, and redeeming it starts a
- * browser session, so a link that lands in a browser history or a screenshot is already dead
- * by the time anybody else finds it. Rotating the token writes a new file and ends every
- * session, which is the way out if the token itself was ever seen.
+ * There is no long-lived GM secret. The host mints a one-time ticket for the address it
+ * shows, and redeeming it starts a browser session, so a link left in a browser history,
+ * a screenshot or an old chat is dead within a couple of minutes. Ending every session is
+ * then one click in the console.
  */
-class GmSessions(private val dataDir: Path) {
+class GmSessions {
 
-    /** The master token, re-read from the file the host wrote last. */
-    @Volatile
-    var token: String = GmAuth.loadOrCreate(dataDir)
-        private set
+    /** One ticket at a time: minting a new one retires the address shown before it. */
+    private val ticket = AtomicReference<Ticket?>(null)
 
-    /** Only the newest ticket works, so an address the host is no longer showing is dead. */
-    private val tickets = ConcurrentHashMap<String, Long>()
+    /** Hashed session tokens, so the cookie's value is not kept here. */
     private val sessions = ConcurrentHashMap<String, Long>()
 
-    /** A one-time console address: what the host screen and the desktop window print. */
     fun mintTicket(): String {
-        val ticket = Tokens.newToken()
-        synchronized(tickets) {
-            tickets.clear()
-            tickets[Tokens.sha256(ticket)] = System.currentTimeMillis() + TICKET_MILLIS
-        }
-        return ticket
+        val raw = Tokens.newToken()
+        ticket.set(Ticket(Tokens.sha256(raw), System.currentTimeMillis() + TICKET_MILLIS))
+        return raw
     }
 
     /** Starts the browser session for a ticket, or null when it was used or is too old. */
-    fun redeem(ticket: String): String? {
-        if (ticket.isEmpty()) return null
-        val hash = Tokens.sha256(ticket)
-        val expiresAt = synchronized(tickets) {
-            tickets.remove(hash) ?: return null
-        }
-        if (System.currentTimeMillis() > expiresAt) return null
+    fun redeem(raw: String): String? {
+        val current = ticket.get() ?: return null
+        if (!Tokens.constantTimeEquals(current.hash, Tokens.sha256(raw))) return null
+        if (System.currentTimeMillis() > current.expiresAt) return null
+        // Single use: only the caller that finds it still there gets a session.
+        if (!ticket.compareAndSet(current, null)) return null
         return mintSession()
     }
 
     /** Starts a browser session; the caller puts the token in an http-only cookie. */
     fun mintSession(): String {
-        val session = Tokens.newToken()
-        sessions[Tokens.sha256(session)] = System.currentTimeMillis() + SESSION_MILLIS
-        prune()
-        return session
+        val now = System.currentTimeMillis()
+        val raw = Tokens.newToken()
+        sessions[Tokens.sha256(raw)] = now + SESSION_MILLIS
+        // Browsers that never come back expire instead of growing the map.
+        sessions.entries.removeAll { it.value < now }
+        return raw
     }
 
     /** True while the cookie still names a live session. */
-    fun isSession(token: String): Boolean {
-        if (token.isEmpty()) return false
-        val hash = Tokens.sha256(token)
+    fun isSession(raw: String): Boolean {
+        if (raw.isEmpty()) return false
+        val hash = Tokens.sha256(raw)
         val expiresAt = sessions[hash] ?: return false
         if (System.currentTimeMillis() <= expiresAt) return true
         sessions.remove(hash)
         return false
     }
 
-    /** Writes a new master token and signs out every browser, tickets included. */
-    fun rotate() {
-        token = GmAuth.save(dataDir, Tokens.newToken())
-        synchronized(tickets) { tickets.clear() }
+    /** Ends every browser, and the address its screen is showing with them. */
+    fun revokeSessions() {
+        ticket.set(null)
         sessions.clear()
     }
 
-    private fun prune() {
-        if (sessions.size < MAX_SESSIONS) return
-        val now = System.currentTimeMillis()
-        sessions.entries.removeAll { it.value < now }
-        while (sessions.size >= MAX_SESSIONS) {
-            val oldest = sessions.entries.minByOrNull { it.value } ?: break
-            sessions.remove(oldest.key)
-        }
-    }
+    private class Ticket(val hash: String, val expiresAt: Long)
 
     companion object {
         /** How long a printed console address stays usable. */
         const val TICKET_SECONDS = 120
 
-        /** How long a browser stays signed in as the GM, then it has to use a new link. */
+        /** How long a browser stays signed in as the GM, then it needs a new address. */
         const val SESSION_SECONDS = 12 * 60 * 60
 
         private const val TICKET_MILLIS = TICKET_SECONDS * 1000L
         private const val SESSION_MILLIS = SESSION_SECONDS * 1000L
-        private const val MAX_SESSIONS = 64
     }
 }

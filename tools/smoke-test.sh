@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
-# Smoke test against a running host. Usage: bash tools/smoke-test.sh [base-url]
+# Smoke test against a running host.
+# Usage: bash tools/smoke-test.sh [base-url] [console-link]
+# The console link is single-use, so mint a fresh one first (type g in the host window)
+# and pass it here unopened; only its ticket is used, against the base url.
 set -uo pipefail
 
 BASE="${1:-https://127.0.0.1:8443}"
+CONSOLE="${2:-}"
+if [ -z "$CONSOLE" ]; then
+  echo "A fresh GM console link is needed, and it is single-use:"
+  echo "  1. type g in the host window and press Enter"
+  echo "  2. bash tools/smoke-test.sh \"$BASE\" 'https://<the link it printed>'"
+  exit 2
+fi
+TICKET="${CONSOLE##*t=}"
 TMP="$(mktemp -d)"
 GMJAR="$TMP/gm.jar"
 PJAR="$TMP/player.jar"
@@ -40,10 +51,9 @@ check "stylesheet is served" "200" "$(code "$BASE/css/app.css")"
 check "anonymous /api/me is rejected" "401" "$(code "$BASE/api/me")"
 
 echo "== gm login =="
-DATA_DIR="${TC_DATA:-data}"
-TOKEN="$(cat "$DATA_DIR/gm-token.txt" 2>/dev/null || echo missing)"
-check "gm login redirects" "302" "$(code -c "$GMJAR" "$BASE/api/gm/login?t=$TOKEN")"
-check "bad gm token is rejected" "403" "$(code "$BASE/api/gm/login?t=nope")"
+check "gm login redirects" "302" "$(code -c "$GMJAR" "$BASE/api/gm/login?t=$TICKET")"
+check "a used ticket is rejected" "403" "$(code "$BASE/api/gm/login?t=$TICKET")"
+check "a made-up ticket is rejected" "403" "$(code "$BASE/api/gm/login?t=nope")"
 check "gm state is reachable" "200" "$(code -b "$GMJAR" "$BASE/api/gm/state")"
 check "qr code renders for the gm" "200" "$(code -b "$GMJAR" "$BASE/api/qr.png")"
 check "qr code is a png" "image/png" "$(curl -sk -b "$GMJAR" -o /dev/null -w '%{content_type}' "$BASE/api/qr.png")"
@@ -128,7 +138,7 @@ check "gm creates a note" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: ap
 check "player reads shared note" "1" "$(curl -sk -b "$PJAR" "$BASE/api/notes" | pick "len(d)")"
 check "player writes a private note" "200" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
   -d '{"title":"Journal","body":"Day one.","revision":1}' "$BASE/api/me/notes")"
-check "gm cannot read player notes" "401" "$(code -b "$GMJAR" "$BASE/api/me/notes")"
+check "gm cannot read the player journal" "401" "$(code -b "$GMJAR" "$BASE/api/me/journal")"
 
 echo "== second player privacy =="
 P2JAR="$TMP/player2.jar"
@@ -176,7 +186,7 @@ P1_MSGS="$(curl -sk -b "$PJAR" "$BASE/api/messages" | pick "len(d)")"
 check "gm relinks the new device" "200" "$(code -b "$GMJAR" -X POST "$BASE/api/gm/requests/$RID3/approve?linkPlayerId=$P1_ID")"
 STATUS3="$(curl -sk -c "$P3JAR" -H "X-Join-Token: $POLL3" "$BASE/api/join/status")"
 check "relinked as the same player" "$P1_ID" "$(echo "$STATUS3" | pick "d['me']['playerId']")"
-check "private notes are restored" "1" "$(curl -sk -b "$P3JAR" "$BASE/api/me/notes" | pick "len(d)")"
+check "private notes are restored" "1" "$(curl -sk -b "$P3JAR" "$BASE/api/me/journal" | pick "len(d)")"
 check "message history is restored" "$P1_MSGS" "$(curl -sk -b "$P3JAR" "$BASE/api/messages" | pick "len(d)")"
 check "relinking adds no player" "2" "$(curl -sk -b "$GMJAR" "$BASE/api/gm/state" | pick "len(d['players'])")"
 

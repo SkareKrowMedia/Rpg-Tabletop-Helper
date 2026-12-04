@@ -11,7 +11,6 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.origin
 import io.ktor.server.response.respond
 import java.util.ArrayDeque
-import java.util.concurrent.ConcurrentHashMap
 
 const val PLAYER_COOKIE = "tc_player"
 const val GM_COOKIE = "tc_gm"
@@ -49,20 +48,20 @@ fun ApplicationCall.clearCookie(name: String) {
 }
 
 /**
- * Another page on another origin must not be able to make this browser act. Browsers send
- * Origin on every cross-site write, so a mismatch is refused; a request without Origin is a
- * typed address or a tool such as curl, which is not a page being driven by somebody else.
+ * True for a request from this host's own pages, and for a request with no Origin at all:
+ * a typed address, or a tool such as curl, is not a browser being driven by a page.
  * Cookies are shared across ports of the same address, so this check is what keeps another
  * service on the GM's laptop from reaching the host with the GM's own cookies.
  */
-suspend fun ApplicationCall.requireSameOrigin(): Boolean {
+fun ApplicationCall.fromSameOrigin(): Boolean {
     val origin = request.headers[HttpHeaders.Origin] ?: return true
     val point = request.origin
-    val allowed = setOf(
-        "${point.scheme}://${point.serverHost}:${point.serverPort}",
-        "${point.scheme}://${point.serverHost}",
-    )
-    if (origin in allowed) return true
+    return origin == "${point.scheme}://${point.serverHost}:${point.serverPort}" ||
+        origin == "${point.scheme}://${point.serverHost}"
+}
+
+suspend fun ApplicationCall.requireSameOrigin(): Boolean {
+    if (fromSameOrigin()) return true
     respond(HttpStatusCode.Forbidden, ApiError("That request came from another page."))
     return false
 }
@@ -107,45 +106,42 @@ suspend fun ApplicationCall.requireGm(api: Api): Boolean {
  *
  * Bounded in both directions: one address gets ten attempts per five minutes, and the
  * map holds at most [MAX_KEYS] addresses. When a flood of new addresses fills it, the
- * limiter fails closed until an old window expires: forgetting an entry would reset the
- * count of whoever had been throttled, which is exactly what a flood would be for.
+ * limiter fails closed until an old window expires: forgetting a live entry would reset
+ * the count of whoever had been throttled, which is exactly what a flood is for.
  */
 object JoinRateLimiter {
 
     private const val LIMIT = 10
     private const val WINDOW_MILLIS = 5 * 60 * 1000L
     private const val MAX_KEYS = 512
-    private val attempts = ConcurrentHashMap<String, ArrayDeque<Long>>()
-
-    /** One lock around the whole check, so the map is exactly bounded even under a burst. */
+    /** A plain map behind one lock: the count is exact, and no entry is dropped early. */
+    private val attempts = HashMap<String, ArrayDeque<Long>>()
     private val lock = Any()
 
     fun allow(key: String): Boolean = synchronized(lock) {
         val now = System.currentTimeMillis()
-        val queue = attempts[key]
-        if (queue != null) {
-            record(queue, now)
-        } else {
-            dropExpired(now)
-            // Full of addresses that are all still inside their window: refuse rather
-            // than throw one away, so nobody's own count can be reset by filling this.
-            if (attempts.size >= MAX_KEYS) false
-            else record(attempts.getOrPut(key) { ArrayDeque() }, now)
-        }
+        val queue = attempts[key] ?: openSlot(key, now) ?: return@synchronized false
+        record(queue, now)
     }
 
-    private fun dropExpired(now: Long) {
-        if (attempts.size < MAX_KEYS) return
-        attempts.entries.removeAll { (_, queue) ->
-            while (queue.isNotEmpty() && now - queue.peekFirst() > WINDOW_MILLIS) queue.removeFirst()
-            queue.isEmpty()
+    /** The queue for an address seen for the first time, or null while the map is full. */
+    private fun openSlot(key: String, now: Long): ArrayDeque<Long>? {
+        if (attempts.size >= MAX_KEYS) {
+            attempts.entries.removeAll { (_, queue) -> dropOld(queue, now).isEmpty() }
+            if (attempts.size >= MAX_KEYS) return null
         }
+        return attempts.getOrPut(key) { ArrayDeque() }
     }
 
     private fun record(queue: ArrayDeque<Long>, now: Long): Boolean {
-        while (queue.isNotEmpty() && now - queue.peekFirst() > WINDOW_MILLIS) queue.removeFirst()
+        dropOld(queue, now)
         if (queue.size >= LIMIT) return false
         queue.addLast(now)
         return true
+    }
+
+    private fun dropOld(queue: ArrayDeque<Long>, now: Long): ArrayDeque<Long> {
+        while (queue.isNotEmpty() && now - queue.peekFirst() > WINDOW_MILLIS) queue.removeFirst()
+        return queue
     }
 }

@@ -128,8 +128,9 @@ certificate warning when they first open that address; browsers show it again af
 but it is the ordinary self-signed warning, not a sign that the address is wrong. Press Ctrl+C to
 stop hosting.
 
-- Data lives in `data/campaign.db`. The GM token in `data/gm-token.txt` keeps you signed in on that
-  machine between sessions.
+- Data lives in `data/campaign.db`. There is no stored GM password: the console link works once,
+  for a couple of minutes, and **g** + Enter in the host window prints a fresh one. **Setup →
+  Sign out other browsers** cuts off a device that is still signed in.
 - Windows will ask to let Java through the firewall the first time. Allow it on private networks,
   or players will not be able to connect.
 - `TC_PORT=9443 ./gradlew :desktop:run` changes the port if 8443 is taken.
@@ -151,8 +152,9 @@ own network, which is why the forwarded `127.0.0.1` is the one this computer can
 certificate covers both the emulator's address and `127.0.0.1`, so the warning here is the
 self-signed trust warning, not a name mismatch.
 
-The campaign lives in the app's private storage: `files/host/campaign.db`, with the GM token in
-`files/host/gm-token.txt` (`adb shell run-as com.tablecompanion.android ls files/host`).
+The campaign lives in the app's private storage: `files/host/campaign.db`
+(`adb shell run-as com.tablecompanion.android ls files/host`). The GM console there is reached with
+**Open the GM console** on the start screen; the address it uses is one-time.
 
 On first launch the tablet seeds `scriptora.csv`, `shops.csv` and `bestiary.csv` from inside the
 APK (the same files as `data/sample/`) and records the version it seeded. Restarting never

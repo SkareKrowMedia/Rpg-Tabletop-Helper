@@ -6,7 +6,6 @@ data/*.db
 data/*.db-shm
 data/*.db-wal
 data/sessions/
-data/gm-token.txt
 .cloud-attachments/
 .idea/
 *.iml
