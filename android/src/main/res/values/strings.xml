@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Table Companion</string>
+    <string name="tile_start">Table host</string>
+    <string name="tile_hosting">Hosting</string>
+    <string name="tile_start_hint">Not hosting - tap to start hosting the table</string>
+    <string name="tile_hosting_hint">Hosting the table - tap to stop</string>
+</resources>
