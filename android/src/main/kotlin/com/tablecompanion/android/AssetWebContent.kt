@@ -31,6 +31,9 @@ class AssetWebContent(private val assets: AssetManager) : WebContent {
             respond(HttpStatusCode.NotFound, ApiError("Not found"))
             return
         }
+        // Never let a browser reuse a stale copy after an APK update: the web bundle changes
+        // with every build, and a cached app.js would keep showing players the GM already kicked.
+        response.headers.append("Cache-Control", "no-store")
         respondBytes(bytes, contentType(path))
     }
 

@@ -141,6 +141,8 @@ fun Route.gmRoutes(api: Api) {
         } else {
             val playerId = request.playerId
                 ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("This request has no player"))
+            // A kicked player who re-joins is un-revoked so they can play again.
+            api.store.players.unrevokePlayer(playerId)
             api.store.players.activeCharacter(playerId)?.let {
                 api.store.players.retireCharacter(it.id, status = "retired")
             }
@@ -175,9 +177,9 @@ fun Route.gmRoutes(api: Api) {
             ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("Bad player id"))
         api.store.players.revokePlayer(playerId)
         api.hub.emitGm("players.changed", "players")
-        // Only the kicked player's browser should be told it was revoked; the GM console
-        // must keep working, so this must not reach GM clients (emitAll would bounce the GM).
-        api.hub.emit("access.revoked", "me")
+        // Only the kicked player's own browser should be told it was revoked; sending it to
+        // every player (emit) bounced all of them, and emitAll bounced the GM console too.
+        api.hub.emitToPlayer(playerId, "access.revoked", "me")
         call.respond(OkResponse(message = "Player removed and devices revoked."))
     }
 
@@ -195,9 +197,10 @@ fun Route.gmRoutes(api: Api) {
         if (!call.requireGm(api)) return@post
         val deviceId = call.parameters["id"]?.toLongOrNull()
             ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("Bad device id"))
+        val playerId = api.store.players.device(deviceId)?.playerId
         api.store.players.revokeDevice(deviceId)
-        // Only the affected player's browser should be told; never the GM console.
-        api.hub.emit("access.revoked", "me")
+        // Only the affected player's browser should be told; never the GM console or other players.
+        if (playerId != null) api.hub.emitToPlayer(playerId, "access.revoked", "me")
         call.respond(OkResponse(message = "Device revoked."))
     }
 

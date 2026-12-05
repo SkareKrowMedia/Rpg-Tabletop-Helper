@@ -402,6 +402,10 @@ function updateSide() {
           btn('Kick', async () => {
             if (window.confirm(`Remove ${player.realName} and revoke their devices?`)) {
               await api.gm.kick(player.id).catch((error) => toast(error.message));
+              // Drop the kicked player locally so the list updates immediately.
+              if (state.gm?.players) {
+                state.gm.players = state.gm.players.filter((entry) => entry.id !== player.id);
+              }
               refreshGm();
               renderTab();
             }

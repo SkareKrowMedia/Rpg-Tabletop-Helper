@@ -60,6 +60,14 @@ class Hub(private val json: Json) {
         clients.filter { it.isGm }.forEach { client -> send(client, payload) }
     }
 
+    /** Sends an event to a single player's connected clients (e.g. the one being kicked). */
+    fun emitToPlayer(playerId: Long, type: String, vararg scopes: String) {
+        val payload = json.encodeToString(WsEvent.serializer(), WsEvent(type, scopes.toList()))
+        clients.forEach { client ->
+            if (client.playerId == playerId) send(client, payload)
+        }
+    }
+
     private fun send(client: Client, payload: String) {
         scope.launch {
             runCatching { client.ws.send(Frame.Text(payload)) }

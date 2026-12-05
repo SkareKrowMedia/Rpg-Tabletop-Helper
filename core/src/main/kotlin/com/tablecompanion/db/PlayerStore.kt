@@ -139,6 +139,12 @@ class PlayerStore(private val db: Db) {
         connection.update("UPDATE player_devices SET revoked = 1 WHERE player_id = ?", playerId)
     }
 
+    /** Clears the revoked flag so a kicked player who re-joins can play again. */
+    fun unrevokePlayer(playerId: Long) = db.tx { connection ->
+        connection.update("UPDATE players SET revoked = 0 WHERE id = ?", playerId)
+        connection.update("UPDATE player_devices SET revoked = 0 WHERE player_id = ?", playerId)
+    }
+
     fun createCharacter(campaignId: Long, playerId: Long, name: String, race: String): Long = db.read { connection ->
         connection.insert(
             "INSERT INTO characters(campaign_id, player_id, name, race, status, created_at) VALUES(?,?,?,?, 'active', ?)",
@@ -210,6 +216,19 @@ class PlayerStore(private val db: Db) {
         )
     }
 
+    fun device(id: Long): DeviceRow? = db.read { connection ->
+        connection.query("SELECT * FROM player_devices WHERE id = ?", id) { row ->
+            DeviceRow(
+                row.getLong("id"),
+                row.getLong("player_id"),
+                row.getString("label"),
+                row.getString("created_at"),
+                row.getString("last_seen_at"),
+                row.bool("revoked"),
+            )
+        }.firstOrNull()
+    }
+
     fun deviceByHash(tokenHash: String): DeviceRow? = db.read { connection ->
         connection.query("SELECT * FROM player_devices WHERE token_hash = ?", tokenHash) { row ->
             DeviceRow(
@@ -234,7 +253,7 @@ class PlayerStore(private val db: Db) {
      */
     fun rotateDevice(deviceId: Long, oldHash: String, newHash: String): Boolean = db.read { connection ->
         connection.update(
-            "UPDATE player_devices SET token_hash = ? WHERE id = ? AND token_hash = ?",
+            "UPDATE player_devices SET token_hash = ?, revoked = 0 WHERE id = ? AND token_hash = ?",
             newHash,
             deviceId,
             oldHash,
