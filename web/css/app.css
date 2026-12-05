@@ -865,3 +865,81 @@ body.offline .main select {
 .entry .meta {
   white-space: nowrap;
 }
+
+/* ---------- message cues ---------- */
+
+.tile {
+  position: relative;
+}
+
+.tile-badge {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.4rem;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #111;
+  font-size: 0.75em;
+  font-weight: 700;
+}
+
+/* Says who a new message was for: red edge for private, the accent for the whole party. */
+.msg-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(92vw, 34rem);
+  padding: 0.55rem 0.7rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.msg-banner.private {
+  border-left-color: var(--danger);
+}
+
+.msg-banner-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.msg-banner-detail {
+  font-size: 0.85em;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-to {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.92em;
+}
+
+.cue-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}

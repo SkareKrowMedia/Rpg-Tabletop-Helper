@@ -1,6 +1,16 @@
 import { api } from '../api.js';
 import { el, clear, btn, chip, icon, pill, empty, formatTime, toast } from '../ui.js';
-import { state, memberName, partyMembers } from '../state.js';
+import { state, memberName, partyMembers, threadOf } from '../state.js';
+import {
+  countUnread,
+  cuePref,
+  markReadLocal,
+  mobileBrowser,
+  noteViewed,
+  setCuePref,
+  trackMessages,
+  wakeLockSupported,
+} from '../notify.js';
 
 export const id = 'messages';
 export const label = 'Messages';
@@ -28,22 +38,15 @@ let data = [];
 let compose = { text: '', audience: 'party', recipients: new Set(), kind: '' };
 let gmFilter = 'all';
 
-function threadOf(message, meId) {
-  if (message.audience === 'gm_to_all' || message.audience === 'player_to_party') return 'party';
-  if (message.audience === 'gm_to_player' || message.audience === 'player_to_gm') return 'gm';
-  const others = message.recipientIds.filter((entry) => entry !== message.senderPlayerId);
-  if (message.senderPlayerId === meId) return `p:${others[0] ?? 0}`;
-  return `p:${message.senderPlayerId}`;
-}
-
 export async function render() {
   data = state.isGm ? await api.gm.messages() : await api.messages();
 
-  if (!state.isGm) {
-    data.filter((message) => !message.read && !message.mine).forEach((message) => {
-      api.markRead(message.id).catch(() => {});
-      message.read = true;
-    });
+  // Reading is per conversation: a player's unread messages are marked read when their thread
+  // is on screen (see playerView), not all at once when the tab opens.
+  if (state.isGm) {
+    if (!document.hidden) noteViewed(data);
+  } else {
+    trackMessages(data);
   }
 
   const container = el('section');
@@ -74,6 +77,7 @@ export async function context() {
           toast(error.message);
         }
       }),
+      cueToggles(),
     );
     return menu;
   }
@@ -84,12 +88,47 @@ export async function context() {
     if (member.id === meId) continue;
     threads.set(`p:${member.id}`, member.characterName || member.realName);
   }
+  threads.set('group', 'Group');
 
   for (const [key, text] of threads) {
     menu.append(btn(text, () => { state.thread = key; renderTabSoon(); }));
   }
-  menu.append(el('p', { class: 'meta', text: 'The GM can see all messages.' }));
+  menu.append(el('p', { class: 'meta', text: 'The GM can see all messages.' }), cueToggles());
   return menu;
+}
+
+/** How this device cues new messages. Kept on the device, so each person sets their own. */
+function cueToggles() {
+  const box = el('div', { class: 'cue-toggles' }, [el('p', { class: 'meta', text: 'On this device' })]);
+
+  const row = (name, label) => {
+    const button = btn('', async () => {
+      const message = await setCuePref(name, !cuePref(name));
+      if (message) toast(message);
+      paint();
+    });
+    const paint = () => {
+      const on = cuePref(name);
+      button.textContent = `${label}: ${on ? 'On' : 'Off'}`;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    paint();
+    return button;
+  };
+
+  box.append(row('buzz', 'Buzz'), row('chime', 'Chime'));
+  if (wakeLockSupported()) {
+    box.append(row('awake', 'Keep screen on'));
+  } else {
+    box.append(el('p', { class: 'meta', text: 'Keeping the screen on is not available in this browser.' }));
+  }
+  if (mobileBrowser()) {
+    box.append(el('p', {
+      class: 'meta',
+      text: 'Phone browsers pause this page when the screen locks or you switch apps. Keep it open to be alerted.',
+    }));
+  }
+  return box;
 }
 
 function renderTabSoon() {
@@ -99,23 +138,61 @@ function renderTabSoon() {
 
 // ---------- player ----------
 
+/** One draft per conversation, so text typed for the party never ends up in a private chat. */
+const drafts = new Map();
+
+function shortName(id) {
+  const member = partyMembers().find((entry) => entry.id === id);
+  return member ? member.characterName || member.realName : 'someone';
+}
+
+/** Where a message written in this conversation goes, and how to say so. */
+function targetOf(key) {
+  if (key === 'party') {
+    return { audience: 'player_to_party', to: 'the whole party', isPrivate: false, color: null, fixed: [] };
+  }
+  if (key === 'gm') {
+    return { audience: 'player_to_gm', to: 'the Game Master', isPrivate: true, color: gmColor(), fixed: [] };
+  }
+  if (key === 'group') {
+    return { audience: 'player_to_players', to: 'a group of players', isPrivate: true, color: null, fixed: null };
+  }
+  const id = Number(key.slice(2));
+  return { audience: 'player_to_players', to: shortName(id), isPrivate: true, color: senderColor(id), fixed: [id] };
+}
+
+/** Opening a conversation reads it. A page nobody is looking at reads nothing. */
+function markThreadRead(messages) {
+  const unread = messages.filter((message) => !message.read && !message.mine);
+  if (!unread.length) return;
+  for (const message of unread) {
+    message.read = true;
+    markReadLocal(message.id);
+    api.markRead(message.id).catch(() => {});
+  }
+  trackMessages(data);
+}
+
 function playerView(paint) {
   const meId = state.me.playerId;
   const threads = new Map([
     ['party', { label: 'Party', messages: [] }],
     ['gm', { label: 'Game Master', messages: [] }],
   ]);
-
-  const ensure = (key) => {
-    if (!threads.has(key)) {
-      const id = Number(key.slice(2));
-      threads.set(key, { label: memberName(id), messages: [] });
-    }
-    return threads.get(key);
-  };
+  // Everyone at the table can be written to, even before a first message exists.
+  for (const member of partyMembers()) {
+    if (member.id === meId) continue;
+    threads.set(`p:${member.id}`, { label: member.characterName || member.realName, messages: [] });
+  }
+  threads.set('group', { label: 'Group', messages: [] });
 
   for (const message of data) {
-    ensure(threadOf(message, meId)).messages.push(message);
+    const key = threadOf(message, meId);
+    if (!threads.has(key)) {
+      // Somebody who has since left the table: their history stays reachable.
+      threads.set(key, { label: key.startsWith('p:') ? memberName(Number(key.slice(2))) : key, messages: [] });
+    }
+    threads.get(key).messages.push(message);
   }
 
   if (!threads.has(state.thread)) state.thread = 'party';
@@ -124,7 +201,8 @@ function playerView(paint) {
   const threadRow = el('div', { class: 'thread-row' });
 
   for (const [key, thread] of threads) {
-    const unread = thread.messages.filter((message) => !message.read && !message.mine).length;
+    // The conversation on screen is being read right now, so it carries no count.
+    const unread = key === state.thread ? 0 : countUnread(thread.messages);
     threadRow.append(
       whoChip(
         unread ? `${thread.label} (${unread})` : thread.label,
@@ -165,29 +243,29 @@ function playerView(paint) {
   }
 
   wrapper.append(composer(paint));
+  if (!document.hidden) markThreadRead(thread.messages);
   return wrapper;
 }
 
 function composer(paint) {
+  const key = state.thread;
+  const target = targetOf(key);
   const box = el('div', { class: 'composer' });
-  const targets = partyMembers().filter((member) => member.id !== state.me.playerId);
+  // The side of the box wears the conversation's colour, so a glance says where this goes.
+  if (target.color) box.style.borderLeft = `4px solid ${target.color}`;
 
-  const audience = el('select', {
-    'aria-label': 'Send to',
-    onchange: (event) => {
-      compose.audience = event.target.value;
-      box.querySelector('.composer-tools').replaceChild(targetBox(), box.querySelector('.targets'));
-    },
-  }, [
-    el('option', { value: 'party', text: 'To the party', selected: compose.audience === 'party' }),
-    el('option', { value: 'gm', text: 'To the GM', selected: compose.audience === 'gm' }),
-    el('option', { value: 'players', text: 'To specific players', selected: compose.audience === 'players' }),
+  const heading = el('div', { class: 'composer-to' }, [
+    el('span', { text: 'To:' }),
+    el('strong', { text: target.to }),
+    pill(target.isPrivate ? 'private' : 'party chat', target.isPrivate ? undefined : 'accent'),
   ]);
 
-  const targetBox = () => {
+  // Only the Group conversation asks who; every other one already knows.
+  const picker = () => {
     const node = el('div', { class: 'targets checks' });
-    if (compose.audience !== 'players') return node;
-    for (const member of targets) {
+    if (target.fixed !== null) return node;
+    const others = partyMembers().filter((member) => member.id !== state.me.playerId);
+    for (const member of others) {
       node.append(
         whoChip(
           member.characterName || member.realName,
@@ -195,40 +273,41 @@ function composer(paint) {
           () => {
             if (compose.recipients.has(member.id)) compose.recipients.delete(member.id);
             else compose.recipients.add(member.id);
-            node.replaceWith(targetBox());
+            node.replaceWith(picker());
           },
           senderColor(member.id),
         ),
       );
     }
-    if (!targets.length) node.append(el('p', { class: 'muted', text: 'Nobody else has joined yet.' }));
+    if (!others.length) node.append(el('p', { class: 'muted', text: 'Nobody else has joined yet.' }));
     return node;
   };
 
   const textarea = el('textarea', {
     rows: 2,
-    placeholder: 'Write a message…',
-    'aria-label': 'Message',
-    value: compose.text,
-    oninput: (event) => { compose.text = event.target.value; },
+    placeholder: `Message ${target.to}…`,
+    'aria-label': `Message to ${target.to}`,
+    value: drafts.get(key) ?? '',
+    oninput: (event) => { drafts.set(key, event.target.value); },
   });
 
   const send = async () => {
-    if (!compose.text.trim()) return;
-    const audienceValue = compose.audience === 'party'
-      ? 'player_to_party'
-      : compose.audience === 'gm'
-        ? 'player_to_gm'
-        : 'player_to_players';
+    const text = (drafts.get(key) ?? '').trim();
+    if (!text) return;
+    const recipientIds = target.fixed ?? [...compose.recipients];
+    if (target.fixed === null && recipientIds.length < 2) {
+      toast('Pick at least two players for a group message, or open one player on their own.');
+      return;
+    }
 
     try {
       await api.sendMessage({
-        audience: audienceValue,
-        body: compose.text,
-        recipientIds: [...compose.recipients],
+        audience: target.audience,
+        body: text,
+        recipientIds,
       });
-      compose.text = '';
-      textarea.value = '';
+      drafts.delete(key);
+      if (target.fixed === null) compose.recipients.clear();
       data = await api.messages();
       paint();
     } catch (error) {
@@ -237,7 +316,8 @@ function composer(paint) {
   };
 
   box.append(
-    el('div', { class: 'composer-tools' }, [audience, targetBox()]),
+    heading,
+    el('div', { class: 'composer-tools' }, [picker()]),
     textarea,
     el('div', { class: 'composer-foot' }, [
       el('span', { class: 'meta', text: 'Text only' }),
@@ -290,6 +370,22 @@ function gmComposer(paint) {
   const box = el('div', { class: 'composer' });
   const players = state.gm?.players.filter((player) => !player.revoked) ?? [];
 
+  // Says who will receive this before it is sent; the side of the box turns red for private.
+  const toLine = el('div', { class: 'composer-to' });
+  const paintTo = () => {
+    clear(toLine);
+    const everyone = compose.audience !== 'players';
+    const names = players
+      .filter((player) => compose.recipients.has(player.id))
+      .map((player) => player.character?.name || player.realName);
+    toLine.append(
+      el('span', { text: 'To:' }),
+      el('strong', { text: everyone ? 'everyone at the table' : names.length ? names.join(', ') : 'pick who should get it' }),
+      pill(everyone ? 'whole party' : 'private', everyone ? 'accent' : undefined),
+    );
+    box.style.borderLeft = everyone ? '' : `4px solid ${gmColor()}`;
+  };
+
   const targetBox = () => {
     const node = el('div', { class: 'targets checks' });
     if (compose.audience !== 'players') return node;
@@ -302,6 +398,7 @@ function gmComposer(paint) {
             if (compose.recipients.has(player.id)) compose.recipients.delete(player.id);
             else compose.recipients.add(player.id);
             node.replaceWith(targetBox());
+            paintTo();
           },
           senderColor(player.id),
         ),
@@ -315,21 +412,30 @@ function gmComposer(paint) {
     onchange: (event) => {
       compose.audience = event.target.value;
       box.querySelector('.composer-tools').replaceChild(targetBox(), box.querySelector('.targets'));
+      paintTo();
     },
   }, [
     el('option', { value: 'all', text: 'Everyone', selected: compose.audience !== 'players' }),
     el('option', { value: 'players', text: 'Specific players', selected: compose.audience === 'players' }),
   ]);
 
+  const secretHint = el('p', {
+    class: compose.kind === 'Secret' ? 'hint' : 'hint hidden',
+    text: 'Secret messages arrive silently: no buzz, chime or notification. Players see them when they next look.',
+  });
+
   const kind = el('select', {
     'aria-label': 'Tag',
-    onchange: (event) => { compose.kind = event.target.value; },
+    onchange: (event) => {
+      compose.kind = event.target.value;
+      secretHint.classList.toggle('hidden', compose.kind !== 'Secret');
+    },
   }, [
-    el('option', { value: '', text: 'No tag' }),
-    el('option', { value: 'Info', text: 'Info' }),
-    el('option', { value: 'Sensory', text: 'Sensory' }),
-    el('option', { value: 'Status effect', text: 'Status effect' }),
-    el('option', { value: 'Secret', text: 'Secret' }),
+    el('option', { value: '', text: 'No tag', selected: !compose.kind }),
+    el('option', { value: 'Info', text: 'Info', selected: compose.kind === 'Info' }),
+    el('option', { value: 'Sensory', text: 'Sensory', selected: compose.kind === 'Sensory' }),
+    el('option', { value: 'Status effect', text: 'Status effect', selected: compose.kind === 'Status effect' }),
+    el('option', { value: 'Secret', text: 'Secret (silent)', selected: compose.kind === 'Secret' }),
   ]);
 
   const textarea = el('textarea', {
@@ -347,9 +453,11 @@ function gmComposer(paint) {
         audience: compose.audience === 'players' ? 'gm_to_player' : 'gm_to_all',
         body: compose.text,
         kind: compose.kind || null,
-        recipientIds: [...compose.recipients],
+        recipientIds: compose.audience === 'players' ? [...compose.recipients] : [],
       });
       compose.text = '';
+      // A tag belongs to one message: a leftover Secret would silence the next one.
+      compose.kind = '';
       textarea.value = '';
       data = await api.gm.messages();
       paint();
@@ -359,7 +467,9 @@ function gmComposer(paint) {
   };
 
   box.append(
+    toLine,
     el('div', { class: 'composer-tools' }, [audience, kind, targetBox()]),
+    secretHint,
     textarea,
     el('div', { class: 'composer-foot' }, [
       el('span', { class: 'meta', text: 'Text only' }),
@@ -372,6 +482,7 @@ function gmComposer(paint) {
       }, [icon(SEND_ICON, 20)]),
     ]),
   );
+  paintTo();
 
   return box;
 }
@@ -442,6 +553,36 @@ function whoChip(label, pressed, onClick, color) {
   return node;
 }
 
+function shortList(ids) {
+  return ids.map(shortName).join(', ');
+}
+
+/** The small tag that says who a message was for, from this player's side. */
+function audienceTag(message, meId) {
+  const others = message.recipientIds.filter((entry) => entry !== message.senderPlayerId);
+  switch (message.audience) {
+    case 'gm_to_all':
+      return { text: 'GM → everyone', variant: 'accent' };
+    case 'gm_to_player':
+      return {
+        text: others.length > 1
+          ? `🔒 GM → you and ${others.length - 1} other${others.length > 2 ? 's' : ''}`
+          : '🔒 GM → you only',
+      };
+    case 'player_to_gm':
+      return message.mine ? { text: '🔒 to the GM' } : null;
+    case 'player_to_players':
+      if (message.mine) return { text: `🔒 to ${shortList(others)}` };
+      return {
+        text: others.length > 1
+          ? `🔒 group with ${shortList([message.senderPlayerId, ...others.filter((entry) => entry !== meId)])}`
+          : '🔒 private',
+      };
+    default:
+      return null;
+  }
+}
+
 function bubble(message, meId, gmViewMode = false) {
   const classes = ['msg'];
   if (message.mine) classes.push('mine');
@@ -461,9 +602,15 @@ function bubble(message, meId, gmViewMode = false) {
     }),
   ]);
   if (message.kind) head.append(pill(message.kind, 'accent'));
-  if (!message.fromGm && message.audience === 'player_to_players') head.append(pill('private'));
 
-  if (gmViewMode) {
+  if (!gmViewMode) {
+    const tag = audienceTag(message, meId);
+    if (tag) head.append(pill(tag.text, tag.variant));
+  } else {
+    if (message.audience === 'player_to_players') {
+      const others = message.recipientIds.filter((entry) => entry !== message.senderPlayerId);
+      head.append(pill(`private to ${shortList(others)}`));
+    }
     if (message.audience === 'gm_to_all') head.append(pill('to all'));
     if (message.audience === 'gm_to_player') {
       head.append(pill('to ' + message.recipientIds.map((entry) => memberName(entry)).join(', ')));

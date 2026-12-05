@@ -10,7 +10,7 @@ import {
   setOffline,
   setScope,
 } from './offline.js';
-import { alertsBlocked, alertsEnabled, alertsSupported, checkAlerts, primeAlerts, setAlertScope, toggleAlerts } from './notify.js';
+import { alertsBlocked, alertsEnabled, alertsSupported, checkAlerts, initCues, mobileBrowser, primeAlerts, setAlertScope, toggleAlerts } from './notify.js';
 
 import * as messages from './views/messages.js';
 import * as notes from './views/notes.js';
@@ -182,8 +182,10 @@ function enterApp(me) {
   buildTabs();
   selectTab(state.tab || 'messages');
   paintAlerts();
-  // Records what is already on screen, so turning alerts on later does not replay old chat.
+  // Records what is already on screen, so the first start does not replay old chat, and
+  // fills the Messages badge. Runs whether or not system alerts are on.
   primeAlerts();
+  initCues();
   connectSocket();
   // The app's page can be asleep while a message arrives, so it also asks now and then;
   // a browser page keeps its live socket and does not need this.
@@ -216,7 +218,12 @@ function buildTabs() {
         type: 'button',
         dataset: { tab: view.id },
         onclick: () => selectTab(view.id),
-      }, [icon(TILE_ICONS[view.id] ?? '', 24), el('span', { class: 'tile-label', text: view.label })]),
+      }, [
+        icon(TILE_ICONS[view.id] ?? '', 24),
+        el('span', { class: 'tile-label', text: view.label }),
+        // The unread count lives on the Messages tile, so new chat shows from any section.
+        view.id === 'messages' ? el('span', { class: 'tile-badge hidden', 'aria-label': 'Unread messages' }) : null,
+      ]),
     );
   }
 }
@@ -504,10 +511,18 @@ async function handleRequest(id, approve, linkPlayerId = null) {
 // ---------- live updates ----------
 
 let socket = null;
+let socketOpenedBefore = false;
 
 function connectSocket() {
   const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
   socket = new WebSocket(`${protocol}://${location.host}/ws`);
+
+  // After a dropped connection, say what arrived while it was down. The first open is the
+  // ordinary start, which enterApp has already primed.
+  socket.addEventListener('open', () => {
+    if (socketOpenedBefore) checkAlerts({ away: true });
+    socketOpenedBefore = true;
+  });
 
   socket.addEventListener('message', (event) => {
     let payload;
@@ -682,13 +697,15 @@ function paintAlerts() {
   const on = !unsupported && alertsEnabled();
   const app = Boolean(window.TableNative);
 
-  alertsBtn.textContent = unsupported ? 'No alerts' : blocked ? 'Alerts blocked' : 'Alerts';
+  alertsBtn.textContent = unsupported ? (mobileBrowser() ? 'Keep open' : 'No alerts') : blocked ? 'Alerts blocked' : 'Alerts';
   alertsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   alertsBtn.classList.toggle('blocked', unsupported || blocked);
   alertsBtn.title = on
     ? 'Alerts are on for this device — tap to turn them off'
     : unsupported
-      ? 'This app cannot show notifications. Open the host address in a browser for chat alerts.'
+      ? (mobileBrowser()
+        ? 'Phone browsers pause this page when the screen locks. Keep it open: new messages show a badge, a banner and a buzz.'
+        : 'This app cannot show notifications. Open the host address in a browser for chat alerts.')
       : blocked
         ? 'Notifications are blocked for this host in the browser. Allow them for this site, then reload.'
         : app
@@ -708,7 +725,9 @@ alertsBtn.addEventListener('click', async () => {
   } else if (result === 'pending') {
     toast('The browser did not grant notifications. Look for the bell in the address bar and choose Allow, then tap Alerts again.');
   } else if (result === 'unsupported') {
-    toast('This browser cannot show notifications.');
+    toast(mobileBrowser()
+      ? 'Phone browsers cannot alert while this page is in the background. Keep it open: new messages show a badge, a banner and a buzz.'
+      : 'This browser cannot show notifications.');
   } else {
     toast('Alerts off.');
   }
@@ -717,6 +736,18 @@ alertsBtn.addEventListener('click', async () => {
 // A notification was clicked: bring the conversation itself to the front.
 document.addEventListener('tc:open-messages', () => {
   if (state.tab !== 'messages') selectTab('messages');
+});
+
+// A banner's View button: the conversation the message belongs to, not just the tab.
+document.addEventListener('tc:open-thread', (event) => {
+  const thread = event.detail?.thread;
+  if (thread) state.thread = thread;
+  selectTab('messages');
+});
+
+// Back on the page: whatever conversation is open counts as read now.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.tab === 'messages') renderTab();
 });
 
 onOfflineChange((active) => {

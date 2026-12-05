@@ -28,3 +28,16 @@ export function memberName(id) {
   if (!member) return 'Someone';
   return member.characterName ? `${member.characterName} (${member.realName})` : member.realName;
 }
+
+/**
+ * Which conversation a message belongs to, from this player's side: the party chat, the
+ * Game Master, a group of several players, or one other player.
+ */
+export function threadOf(message, meId) {
+  if (message.audience === 'gm_to_all' || message.audience === 'player_to_party') return 'party';
+  if (message.audience === 'gm_to_player' || message.audience === 'player_to_gm') return 'gm';
+  const others = message.recipientIds.filter((entry) => entry !== message.senderPlayerId);
+  if (others.length > 1) return 'group';
+  if (message.senderPlayerId === meId) return `p:${others[0] ?? 0}`;
+  return `p:${message.senderPlayerId}`;
+}

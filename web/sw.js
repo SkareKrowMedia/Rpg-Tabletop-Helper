@@ -4,7 +4,7 @@
  * Bump the version when the shell file list changes.
  */
 
-const SHELL = 'tc-shell-v6';
+const SHELL = 'tc-shell-v7';
 const DATA = 'tc-data-v1';
 
 const SHELL_FILES = [
