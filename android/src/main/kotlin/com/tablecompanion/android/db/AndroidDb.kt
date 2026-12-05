@@ -61,29 +61,39 @@ private class AndroidSession(private val database: SQLiteDatabase) : SqlSession 
     }
 
     override fun update(sql: String, vararg args: Any?): Int {
-        // execSQL binds typed arguments (including nulls) and reports no row count.
-        database.execSQL(sql, args)
-        return 0
+        // execSQL would report no row count, and the stores read it: a device token is
+        // only rotated when this says the row it replaced was the one expected.
+        val statement = database.compileStatement(sql)
+        try {
+            statement.bind(args)
+            return statement.executeUpdateDelete()
+        } finally {
+            statement.close()
+        }
     }
 
     override fun insert(sql: String, vararg args: Any?): Long {
         val statement = database.compileStatement(sql)
         try {
-            args.forEachIndexed { index, value ->
-                val position = index + 1
-                when (value) {
-                    null -> statement.bindNull(position)
-                    is String -> statement.bindString(position, value)
-                    is Long -> statement.bindLong(position, value)
-                    is Int -> statement.bindLong(position, value.toLong())
-                    is Boolean -> statement.bindLong(position, if (value) 1 else 0)
-                    is Double -> statement.bindDouble(position, value)
-                    else -> statement.bindString(position, value.toString())
-                }
-            }
+            statement.bind(args)
             return statement.executeInsert()
         } finally {
             statement.close()
+        }
+    }
+
+    private fun SQLiteStatement.bind(args: Array<out Any?>) {
+        args.forEachIndexed { index, value ->
+            val position = index + 1
+            when (value) {
+                null -> bindNull(position)
+                is String -> bindString(position, value)
+                is Long -> bindLong(position, value)
+                is Int -> bindLong(position, value.toLong())
+                is Boolean -> bindLong(position, if (value) 1 else 0)
+                is Double -> bindDouble(position, value)
+                else -> bindString(position, value.toString())
+            }
         }
     }
 }

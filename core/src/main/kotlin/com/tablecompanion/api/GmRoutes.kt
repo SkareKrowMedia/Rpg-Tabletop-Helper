@@ -175,7 +175,9 @@ fun Route.gmRoutes(api: Api) {
             ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("Bad player id"))
         api.store.players.revokePlayer(playerId)
         api.hub.emitGm("players.changed", "players")
-        api.hub.emitAll("access.revoked", "me")
+        // Only the kicked player's browser should be told it was revoked; the GM console
+        // must keep working, so this must not reach GM clients (emitAll would bounce the GM).
+        api.hub.emit("access.revoked", "me")
         call.respond(OkResponse(message = "Player removed and devices revoked."))
     }
 
@@ -194,7 +196,8 @@ fun Route.gmRoutes(api: Api) {
         val deviceId = call.parameters["id"]?.toLongOrNull()
             ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("Bad device id"))
         api.store.players.revokeDevice(deviceId)
-        api.hub.emitAll("access.revoked", "me")
+        // Only the affected player's browser should be told; never the GM console.
+        api.hub.emit("access.revoked", "me")
         call.respond(OkResponse(message = "Device revoked."))
     }
 
