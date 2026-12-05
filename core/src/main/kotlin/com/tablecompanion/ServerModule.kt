@@ -36,8 +36,8 @@ private const val SECURITY_POLICY =
         "form-action 'self'; frame-ancestors 'none'"
 
 /**
- * The Ktor application, independent of the server engine. Desktop installs it on Netty,
- * the Android host on CIO.
+ * The Ktor application, independent of the server engine: the desktop and Android hosts
+ * both install it on the engine they build in their own module.
  */
 fun Application.installTableCompanion(api: Api) {
     install(ContentNegotiation) {

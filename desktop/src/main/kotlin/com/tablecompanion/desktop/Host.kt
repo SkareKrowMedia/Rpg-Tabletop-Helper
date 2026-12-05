@@ -11,8 +11,8 @@ import io.ktor.server.netty.Netty
 import io.ktor.server.netty.NettyApplicationEngine
 
 /**
- * The desktop host: the shared [HostRuntime] plus Netty over TLS. Android will build the same
- * runtime on CIO instead, which is why the engine lives in the platform module.
+ * The desktop host: the shared [HostRuntime] plus Netty over TLS. Android runs the same
+ * runtime on its own Netty connector, which is why the engine lives in the platform module.
  */
 class TableCompanion(val config: HostConfig) {
 

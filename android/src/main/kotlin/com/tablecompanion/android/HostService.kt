@@ -111,6 +111,11 @@ class HostService : Service() {
                 val server = embeddedServer(
                     factory = Netty,
                     configure = {
+                        // Android's TLS engine answers `null` instead of "" when it was asked
+                        // whether ALPN was used, and Netty's JDK ALPN wrapper then fails the
+                        // handshake (KTOR-5065), so the page's wss://…/ws is reset. HTTP/2
+                        // would need ALPN, but this host only speaks HTTP/1.1 anyway.
+                        enableHttp2 = false
                         sslConnector(
                             keyStore = material.keyStore,
                             keyAlias = material.alias,

@@ -11,8 +11,8 @@ import com.tablecompanion.realtime.Hub
 
 /**
  * Everything the host owns except the HTTP engine: database, stores, live hub, certificate
- * and the GM's way in. The desktop host runs it on Netty, the Android host on CIO; neither
- * is referenced here, so this class is platform-neutral.
+ * and the GM's way in. The HTTP engine belongs to the platform module: both hosts run it on
+ * Netty, but neither is referenced here, so this class is platform-neutral.
  */
 class HostRuntime(
     val config: HostConfig,
