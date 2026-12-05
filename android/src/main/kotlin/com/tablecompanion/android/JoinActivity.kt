@@ -2,7 +2,6 @@ package com.tablecompanion.android
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -21,6 +20,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.app.AlertDialog
+import android.webkit.JsResult
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
@@ -88,6 +90,39 @@ class JoinActivity : Activity() {
             settings.databaseEnabled = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             webViewClient = pinningClient()
+            // The page uses window.confirm/alert/prompt (kick, delete, leave, ...). A WebView
+            // has no default implementation of these, so without a WebChromeClient every
+            // confirm() returns false and the action silently does nothing.
+            webChromeClient = object : WebChromeClient() {
+                override fun onJsConfirm(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult,
+                ): Boolean {
+                    AlertDialog.Builder(this@JoinActivity)
+                        .setMessage(message)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+                        .setOnCancelListener { result.cancel() }
+                        .show()
+                    return true
+                }
+
+                override fun onJsAlert(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult,
+                ): Boolean {
+                    AlertDialog.Builder(this@JoinActivity)
+                        .setMessage(message)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                        .setOnCancelListener { result.confirm() }
+                        .show()
+                    return true
+                }
+            }
             // The page cannot use the browser's notifications here; it posts through this instead.
             addJavascriptInterface(alerts, "TableNative")
         }
