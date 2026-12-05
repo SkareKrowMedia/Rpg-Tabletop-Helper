@@ -427,7 +427,7 @@ function sessionCard(paint) {
   );
 
   card.append(el('p', { class: 'meta', text: 'Backups are written to data/sessions/ next to the campaign database.' }));
-  if (!state.gm?.players.length) card.append(empty('No players have joined yet.'));
+  if (!(state.gm?.players ?? []).some((player) => !player.revoked)) card.append(empty('No players have joined yet.'));
   return card;
 }
 

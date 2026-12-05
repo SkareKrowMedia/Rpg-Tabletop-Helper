@@ -303,7 +303,10 @@ function updateSide() {
   }
   side.classList.remove('hidden');
 
-  const { host, players, pending } = state.gm;
+  const { host, pending } = state.gm;
+  // Kicked (revoked) players keep their history but leave the active table, so they
+  // do not linger in the player list, the Table count or the recipient pickers.
+  const players = (state.gm.players ?? []).filter((entry) => !entry.revoked);
 
   side.append(
     el('div', { class: 'card' }, [
