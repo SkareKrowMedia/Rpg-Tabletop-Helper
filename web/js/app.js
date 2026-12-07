@@ -259,6 +259,17 @@ async function selectTab(id) {
 
 let rendering = false;
 
+/** The section's title and its connection pill, kept even when the body cannot load. */
+function sectionHead(view) {
+  return el('div', { class: 'section-head' }, [
+    el('h2', { text: view.label }),
+    el('span', {
+      class: `pill ${offline.active ? 'danger' : 'ok'}`,
+      text: offline.active ? 'Offline' : 'Connected',
+    }),
+  ]);
+}
+
 async function renderTab() {
   if (rendering) return;
   rendering = true;
@@ -278,16 +289,7 @@ async function renderTab() {
 
     const content = await view.render();
     clear(main);
-    main.append(
-      el('div', { class: 'section-head' }, [
-        el('h2', { text: view.label }),
-        el('span', {
-          class: `pill ${offline.active ? 'danger' : 'ok'}`,
-          text: offline.active ? 'Offline' : 'Connected',
-        }),
-      ]),
-      content,
-    );
+    main.append(sectionHead(view), content);
 
     clear(context);
     const menu = view.context ? await view.context() : null;
@@ -299,7 +301,9 @@ async function renderTab() {
     updateSide();
   } catch (error) {
     clear(main);
-    main.append(el('p', { class: 'error', text: error.message }));
+    // The heading and connection pill stay, so an offline player still sees which section
+    // refused to load and that the host being away is the reason.
+    main.append(sectionHead(view), el('p', { class: 'error', text: error.message }));
     if (error.status === 401) {
       await clearOfflineCache();
       location.replace('/');
