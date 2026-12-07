@@ -11,3 +11,7 @@ data/sessions/
 *.iml
 local.properties
 .DS_Store
+
+# Built install packages belong in the Releases tab, not in commits.
+*.apk
+*.aab

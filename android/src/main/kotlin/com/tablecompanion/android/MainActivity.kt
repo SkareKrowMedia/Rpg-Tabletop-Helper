@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private lateinit var battery: Button
     private lateinit var qrView: ImageView
     private lateinit var joinUrl: EditText
+    private lateinit var offlineSession: Button
 
     private var lastQrTarget: String? = null
     private var lastSignature: String? = null
@@ -137,6 +138,15 @@ class MainActivity : Activity() {
                 setOnClickListener { openJoin() }
             },
         )
+
+        // What this device saved belongs to the last table it joined, so this door sits with
+        // the join controls rather than on the hosting side. Shown once there is one.
+        offlineSession = Button(this).apply {
+            text = "Open my last session offline"
+            visibility = if (hasSavedSession()) View.VISIBLE else View.GONE
+            setOnClickListener { openOffline() }
+        }
+        column.addView(offlineSession)
 
         setContentView(ScrollView(this).apply { addView(column) })
 
@@ -261,6 +271,23 @@ class MainActivity : Activity() {
         startActivity(Intent(this, JoinActivity::class.java).putExtra(JoinActivity.EXTRA_URL, url))
     }
 
+    /**
+     * Opens the last table without trying the network first. The saved reads are already on
+     * this device, so waiting out a connection timeout only to reach them is pointless.
+     */
+    private fun openOffline() {
+        startActivity(
+            Intent(this, JoinActivity::class.java)
+                .putExtra(JoinActivity.EXTRA_URL, savedSessionUrl())
+                .putExtra(JoinActivity.EXTRA_OFFLINE, true),
+        )
+    }
+
+    /** The last table joined from this device; empty until one has been. */
+    private fun savedSessionUrl() = prefs.getString("lastUrl", "").orEmpty()
+
+    private fun hasSavedSession() = savedSessionUrl().isNotEmpty()
+
     // ---------- screen ----------
 
     private fun render() {
@@ -270,11 +297,13 @@ class MainActivity : Activity() {
 
         // The screen is polled every second; only touch the views when something changed, so
         // the UI stays idle for accessibility and does not redraw a static page forever.
-        val signature = "${state.running}|${state.url}|${state.joinCode}|${state.message}|${state.gmLink}|$exempt"
+        val saved = hasSavedSession()
+        val signature = "${state.running}|${state.url}|${state.joinCode}|${state.message}|${state.gmLink}|$exempt|$saved"
         if (signature == lastSignature) return
         lastSignature = signature
 
         startStop.text = if (state.running) "Stop hosting" else "Start hosting"
+        offlineSession.visibility = if (saved) View.VISIBLE else View.GONE
 
         val hosting = state.running && state.url != null && state.joinCode != null
         copyLink.visibility = if (hosting) View.VISIBLE else View.GONE

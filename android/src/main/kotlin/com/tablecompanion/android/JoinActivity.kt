@@ -154,6 +154,9 @@ class JoinActivity : Activity() {
         setContentView(column)
 
         CookieManager.getInstance().setAcceptCookie(true)
+        // "Open my last session offline" settles it up front: no failed round trip, the shell
+        // comes from the APK on the first frame and the page reopens what this device read.
+        if (intent.getBooleanExtra(EXTRA_OFFLINE, false)) hostAway = true
         web.loadUrl(url)
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -423,6 +426,7 @@ class JoinActivity : Activity() {
     companion object {
         const val EXTRA_URL = "url"
         const val EXTRA_MESSAGES = "open_messages"
+        const val EXTRA_OFFLINE = "open_offline"
         private const val KEY_X509 = "x509-certificate"
 
         // Same tag as HostService, so one `adb logcat -s TableCompanion` catches both ends.
