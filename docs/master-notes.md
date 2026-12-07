@@ -68,6 +68,7 @@ This guarantees the interface is identical everywhere and means you maintain **o
 **Start / manage session**
 - Start Host: starts the server, shows IP address, port, join code, and a **QR code** (players scan to connect, great for phones).
 - Stop Host, kick player, regenerate join code.
+- **Starting over (two separate buttons in Setup, both write a backup first):** *Clear the table* erases everything the session produced, players included, and issues a new join code so the party joins again; *Purge kicked players* deletes only the players the GM already kicked, with their characters, journals, rolls and unlocks.
 - Create/load/save a session (name, date, players).
 
 **Messages**
@@ -109,6 +110,7 @@ This guarantees the interface is identical everywhere and means you maintain **o
 - **Shops:** shows **only towns the party has visited or is currently in** (decided), with their shops and wares. The current town is highlighted. Undiscovered towns are hidden entirely.
 - **My Character:** name, race, real name, and a **New Character** button for when a character dies (see 4.3).
 - **Dice:** d4, d6, d8, d10, d20, d100 buttons; choose count (e.g., 2d6) and an optional modifier. **Every roll is visible to everyone at the table, including the GM** (decided), shown in a shared roll log.
+- **Offline reading (decided):** Scriptora, the bestiary and the shops are read once after sign-in and kept on the device, so a phone that loses Wi-Fi keeps reading them (the service worker serves its saved copy; the page keeps one as well). Changes stay disabled until the host is reachable again.
 - **My Notes (decided: players can save their own notes):** private notes stored **on the host server**, tied to the player's identity token, with autosave. Optionally cached in the browser for drafts and offline viewing. Players can export their notes as a text file. **Decided: player notes are private to the player; the GM cannot read them.** (Messages are different: the GM sees all messages.) See 9.5 for the reasoning.
 
 ---
@@ -491,7 +493,6 @@ GM controls (decided: towns are explored together):
 - AP/Endurance tracker: Endurance refills at end of day (GM "End Day" button), AP resets each turn; tap a Scriptora entry to spend its cost.
 - Timed/scheduled messages.
 - Sound cue/vibration on new GM message.
-- Offline-friendly PWA caching of reference data.
 - Multi-campaign library on the GM side.
 
 ---
@@ -527,6 +528,9 @@ None. All planning questions are answered. New questions will be added here as t
 
 | Date | Decision |
 |---|---|
+| 2026-12-07 | The service worker's reference cache is scoped per person (X-TC-Scope header), so two players sharing one browser cannot read each other's cached Scriptora/bestiary/shops while offline. The cache name bumped to tc-data-v3 to drop older unscoped entries. |
+| 2026-12-07 | Reference reading works offline: Scriptora, the bestiary and the shops are warmed after sign-in, cached by the service worker (and in the page's per-person copy), and served when the host is unreachable or slow. Only reads; changes stay disabled offline. |
+| 2026-12-07 | Clearing the table and purging kicked players are two separate actions. Clearing ends the session (players, characters, messages, notes, journals, rolls, unlocks) and rotates the join code, keeping theme, races, the condition list and imported reference data; purging removes only revoked players and their material. Both back up the campaign file first. |
 | 2026-12-01 | Mute applies to the party chat only; muted players still receive messages and can send private messages (GM sees all). |
 | 2026-12-01 | Player notes private (GM cannot read). No memorized/text flag. No read receipts. d100 added; all rolls visible to everyone. 4-6 players. Save-to-file backup is enough. Scope principle: convenience tool, keep it simple. Consistency pass done on the whole file. |
 | 2026-12-01 | GM sees all messages (with a visible notice to players); mute table chat and mute single player. No item tracking in v1; knowledge only carries over. GM-only town control, designed as a permission. |

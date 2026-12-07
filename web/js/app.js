@@ -191,6 +191,26 @@ function enterApp(me) {
   // a browser page keeps its live socket and does not need this.
   if (window.TableNative) setInterval(() => checkAlerts(), 30000);
   if (state.isGm) refreshGm();
+  else primeReference();
+}
+
+// ---------- offline reference cache ----------
+
+/**
+ * Reads Scriptora, the bestiary and the shops once after sign-in, so a phone that loses Wi-Fi
+ * keeps reading them instead of only showing a banner. The reads also go through the service
+ * worker, which keeps its own copy; when it was not running yet, it warms itself from these
+ * same three reads.
+ */
+function primeReference() {
+  if (offline.active) return;
+
+  for (const read of [api.scriptora, api.bestiary, api.shops]) read().catch(() => {});
+
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready
+    .then(() => navigator.serviceWorker.controller?.postMessage({ type: 'tc:warm-reference', scope: offline.scope }))
+    .catch(() => {});
 }
 
 const TILE_ICONS = {
@@ -542,6 +562,14 @@ function connectSocket() {
 async function handleEvent(event) {
   if (event.type === 'ready') return;
 
+  // The GM cleared the table: this device is not at it any more, and the copy it kept
+  // belongs to a session that just ended.
+  if (event.type === 'table.reset') {
+    await clearOfflineCache();
+    location.replace('/');
+    return;
+  }
+
   if (event.type === 'access.revoked') {
     // Removed from the table: the cached messages and notes belong to the session that
     // just ended, so a borrowed phone does not keep reading them afterwards.
@@ -752,7 +780,10 @@ document.addEventListener('visibilitychange', () => {
 
 onOfflineChange((active) => {
   paintLink();
-  if (!active) renderTab();
+  if (active) return;
+  // Back on the network: refresh the copies the phone keeps for the next drop.
+  primeReference();
+  renderTab();
 });
 
 if ('serviceWorker' in navigator) {

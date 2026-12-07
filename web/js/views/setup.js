@@ -42,6 +42,7 @@ function view(paint) {
     importsCard(paint),
     securityCard(),
     sessionCard(paint),
+    startingOverCard(paint),
   );
   return wrapper;
 }
@@ -428,6 +429,84 @@ function sessionCard(paint) {
 
   card.append(el('p', { class: 'meta', text: 'Backups are written to data/sessions/ next to the campaign database.' }));
   if (!(state.gm?.players ?? []).some((player) => !player.revoked)) card.append(empty('No players have joined yet.'));
+  return card;
+}
+
+/**
+ * Two separate jobs, so two separate buttons: clearing ends this session and the party joins
+ * again; purging only drops the players the GM already kicked. Both back up first.
+ */
+function startingOverCard(paint) {
+  const card = el('div', { class: 'card' });
+  const revoked = (state.gm?.players ?? []).filter((player) => player.revoked);
+  const names = revoked.map((player) => player.realName).join(', ');
+
+  card.append(
+    el('h3', { text: 'Starting over' }),
+    el('p', {
+      class: 'meta',
+      text: 'Clearing the table erases what the session produced and sends everyone back to the join ' +
+        'screen with a new join code. Purging only deletes the players you kicked, with everything ' +
+        'of theirs. Both write a backup copy into data/sessions/ before touching anything.',
+    }),
+  );
+
+  card.append(
+    el('div', { class: 'row' }, [
+      btn('Clear the table', async () => {
+        const sure = window.confirm(
+          'Clear the table?\n\n' +
+            'Every player, character, message, note, player journal, dice roll and Scriptora unlock ' +
+            'is erased, and the join code changes so the party joins again.\n\n' +
+            'The theme, races, blessings and curses, and the imported reference data stay. ' +
+            'A backup copy is written first.',
+        );
+        if (!sure) return;
+        try {
+          const result = await api.gm.clearTable();
+          toast(result.message || 'The table is clear.');
+          state.gm = await api.gm.state();
+          paint();
+        } catch (error) {
+          toast(error.message);
+        }
+      }, { class: 'btn danger' }),
+      btn(
+        revoked.length ? `Purge kicked players (${revoked.length})` : 'Purge kicked players',
+        async () => {
+          if (!revoked.length) {
+            toast('Nobody has been kicked, so there is nothing to purge.');
+            return;
+          }
+          const sure = window.confirm(
+            `Delete ${revoked.length === 1 ? 'the kicked player' : `all ${revoked.length} kicked players`} ` +
+              `(${names}) and everything of theirs? Their characters, private journals, rolls and ` +
+              'unlocks go too. A backup copy is written first.',
+          );
+          if (!sure) return;
+          try {
+            const result = await api.gm.purgeRevoked();
+            toast(result.message || 'Kicked players purged.');
+            state.gm = await api.gm.state();
+            paint();
+          } catch (error) {
+            toast(error.message);
+          }
+        },
+        { class: 'btn danger' },
+      ),
+    ]),
+  );
+
+  card.append(
+    el('p', {
+      class: 'meta',
+      text: revoked.length
+        ? `Kicked, still on record: ${names}.`
+        : 'No kicked players are on record.',
+    }),
+  );
+
   return card;
 }
 

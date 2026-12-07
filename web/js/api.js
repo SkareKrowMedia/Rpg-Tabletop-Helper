@@ -1,4 +1,4 @@
-import { isBlocked, recall, remember, setOffline } from './offline.js';
+import { isBlocked, offline, recall, remember, setOffline } from './offline.js';
 
 async function readBody(response) {
   const contentType = response.headers.get('content-type') || '';
@@ -23,6 +23,10 @@ async function request(method, path, body, options = {}) {
       init.headers['Content-Type'] = 'application/json';
     }
   }
+
+  // Tag every read with who is on this device, so the service worker keeps each person's
+  // cached pages separate (no cross-person reads on a shared browser).
+  init.headers['X-TC-Scope'] = offline.scope;
 
   if (method !== 'GET' && isBlocked()) {
     throw new Error('You are offline — this is read-only until the host is reachable again.');
@@ -52,7 +56,8 @@ async function request(method, path, body, options = {}) {
 
   if (method === 'GET') {
     remember(path, payload);
-    if (response.ok) setOffline(false);
+    // The worker marks a copy it served from its cache, so the banner stays honest.
+    setOffline(response.headers.get('X-TC-Offline') === '1');
   }
 
   return payload;
@@ -141,6 +146,8 @@ export const api = {
     importCommit: (kind, file) => request('POST', `/api/gm/import/commit?kind=${encodeURIComponent(kind)}`, file),
 
     saveSession: () => request('POST', '/api/gm/session/save'),
+    clearTable: () => request('POST', '/api/gm/reset'),
+    purgeRevoked: () => request('POST', '/api/gm/players/purge-revoked'),
     stopHosting: () => request('POST', '/api/gm/host/stop'),
     roll: (body) => request('POST', '/api/gm/dice/roll', body),
     rolls: () => request('GET', '/api/gm/dice/rolls'),

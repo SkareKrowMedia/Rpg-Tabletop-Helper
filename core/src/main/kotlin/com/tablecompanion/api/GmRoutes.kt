@@ -686,14 +686,55 @@ fun Route.gmRoutes(api: Api) {
 
     post("/api/gm/session/save") {
         if (!call.requireGm(api)) return@post
-        val campaignName = api.store.players.campaign(api.store.campaignId).name
-        val slug = campaignName.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "campaign" }
-        val stamp = Instant.now().toString().replace(":", "-").substringBefore('.')
-        val target = api.config.dataDir.resolve("sessions").resolve("$slug-$stamp.db")
-        Files.createDirectories(target.parent)
-        api.store.backupTo(target)
-        call.respond(OkResponse(message = "Saved to $target"))
+        call.respond(OkResponse(message = "Saved to ${backupBefore(api, "session")}"))
     }
+
+    // ---------- starting over ----------
+
+    // Clearing the table and purging kicked players are deliberately two buttons. Clearing
+    // ends the session and sends everyone back to the join screen; purging only removes the
+    // players the GM already kicked. Both write a backup first, before anything is deleted.
+    post("/api/gm/reset") {
+        if (!call.requireGm(api)) return@post
+        val backup = backupBefore(api, "before-clear")
+        val cleared = api.store.clearTable()
+        // The players went with the table, so their devices return to the join screen and
+        // drop the copy they could still read offline. The GM console stays signed in.
+        api.hub.emit("table.reset")
+        api.hub.emitGm("host.changed", "host")
+        call.respond(
+            OkResponse(
+                message = "Table cleared: ${cleared.players} players, ${cleared.messages} messages, " +
+                    "${cleared.notes} notes, ${cleared.rolls} rolls. A new join code is ready. " +
+                    "Backup: $backup",
+            ),
+        )
+    }
+
+    post("/api/gm/players/purge-revoked") {
+        if (!call.requireGm(api)) return@post
+        val names = api.store.revokedPlayerNames()
+        if (names.isEmpty()) {
+            return@post call.respond(HttpStatusCode.Conflict, ApiError("No kicked players to purge."))
+        }
+        val backup = backupBefore(api, "before-purge")
+        api.store.purgeRevokedPlayers()
+        api.hub.emitGm("players.changed", "players")
+        val who = names.joinToString(", ")
+        val what = if (names.size == 1) "kicked player" else "kicked players"
+        call.respond(OkResponse(message = "Purged ${names.size} $what: $who. Backup: $backup"))
+    }
+}
+
+/** Copies the campaign file next to its siblings, and says where it went. */
+private fun backupBefore(api: Api, tag: String): String {
+    val campaignName = api.store.players.campaign(api.store.campaignId).name
+    val slug = campaignName.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "campaign" }
+    val stamp = Instant.now().toString().replace(":", "-").substringBefore('.')
+    val target = api.config.dataDir.resolve("sessions").resolve("$slug-$stamp-$tag.db")
+    Files.createDirectories(target.parent)
+    api.store.backupTo(target)
+    return target.toString()
 }
 
 // ---------- gm payloads ----------

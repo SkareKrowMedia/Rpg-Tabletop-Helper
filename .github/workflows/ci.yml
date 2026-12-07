@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      # The shared core carries the schema, routes and stores, so compiling it and the
+      # desktop host is what catches a broken server change.
+      - name: Build the core and the desktop host
+        run: ./gradlew :core:build :desktop:build --console=plain
+
+      # The Android SDK ships on the runner image; the app is the other host, so it is
+      # compiled here too, which also proves the web/ and data/sample assets still package.
+      - name: Assemble the Android app
+        run: ./gradlew :android:assembleDebug --console=plain
+
+      # The web UI has no build step, so parsing every module as an ES module is the
+      # closest thing to a compile: a typo shows up here instead of on a player's phone.
+      - name: Parse the web UI
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          for file in web/js/*.js web/js/views/*.js web/sw.js; do
+            target="$tmp/$(echo "$file" | tr '/' '_').mjs"
+            cp "$file" "$target"
+            node --check "$target"
+          done
+          echo "The web UI parses."
