@@ -66,9 +66,10 @@ file described under **Your journal** below.
 - **Bestiary** - only the monsters the GM has revealed.
 - **Shops** - only towns the party has visited; your own town is highlighted.
 - **Dice** - every roll happens on the host and is visible to the whole table, including the GM.
-- **My Character** - your name and race. When a character dies, start a new one and the GM approves
-  it; the old character is retired and kept in your history. Unlocked Scriptora and visited towns
-  carry over. Items are not tracked.
+- **Character** - your character's name and race, and a **New character** button for when your
+  character dies. It asks for a name and a race, then the GM approves it; the old character is
+  retired. Unlocked Scriptora and visited towns carry over between characters. There is no
+  character sheet, and items are not tracked.
 - **Alerts** - the **Alerts** button in the top bar asks the browser to notify you about new chat
   while the page is in the background; the button is outlined in the accent colour while it is on.
   The host's self-signed certificate does not block this - a page whose warning was clicked through
@@ -221,7 +222,7 @@ as themselves on a shared tablet.
   character, hide a shop, edit stock notes.
 - **Dice** - your rolls appear in the same shared log as everyone else's.
 - **Setup** - theme (with a contrast warning, pushed live to all devices), race list, the blessing
-  and curse list, CSV import with preview, session backup, new join code.
+  and curse list, CSV import with preview, session backup, new join code, archive and new chapter.
 
 ### Session data
 

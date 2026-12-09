@@ -68,7 +68,7 @@ This guarantees the interface is identical everywhere and means you maintain **o
 **Start / manage session**
 - Start Host: starts the server, shows IP address, port, join code, and a **QR code** (players scan to connect, great for phones).
 - Stop Host, kick player, regenerate join code.
-- **Starting over (two separate buttons in Setup, both write a backup first):** *Clear the table* erases everything the session produced, players included, and issues a new join code so the party joins again; *Purge kicked players* deletes only the players the GM already kicked, with their characters, journals, rolls and unlocks.
+- **Starting over (three buttons in Setup, all write a backup first):** *Archive & new chapter* keeps players, characters, journals, unlocks, towns and shops, and backs up then clears the chat log, GM notes and dice rolls, with a new join code; *Clear the table* erases everything the session produced, players included, and issues a new join code so the party joins again; *Purge kicked players* deletes only the players the GM already kicked, with their characters, journals, rolls and unlocks.
 - Create/load/save a session (name, date, players).
 
 **Messages**

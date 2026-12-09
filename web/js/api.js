@@ -68,6 +68,9 @@ export const api = {
   me: () => request('GET', '/api/me'),
   leave: () => request('POST', '/api/leave'),
 
+  // Asks the GM to approve a replacement character when this one dies.
+  newCharacter: (body) => request('POST', '/api/me/new-character', body),
+
   join: (body) => request('POST', '/api/join/request', body),
   joinStatus: (token) => request('GET', '/api/join/status', undefined, { headers: { 'X-Join-Token': token } }),
 
@@ -89,8 +92,6 @@ export const api = {
 
   rolls: () => request('GET', '/api/dice/rolls'),
   roll: (body) => request('POST', '/api/dice/roll', body),
-
-  newCharacter: (body) => request('POST', '/api/me/new-character', body),
 
   gm: {
     state: () => request('GET', '/api/gm/state'),
@@ -147,6 +148,7 @@ export const api = {
 
     saveSession: () => request('POST', '/api/gm/session/save'),
     clearTable: () => request('POST', '/api/gm/reset'),
+    archive: () => request('POST', '/api/gm/archive'),
     purgeRevoked: () => request('POST', '/api/gm/players/purge-revoked'),
     stopHosting: () => request('POST', '/api/gm/host/stop'),
     roll: (body) => request('POST', '/api/gm/dice/roll', body),

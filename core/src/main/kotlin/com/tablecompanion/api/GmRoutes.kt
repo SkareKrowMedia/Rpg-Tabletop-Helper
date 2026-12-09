@@ -691,6 +691,24 @@ fun Route.gmRoutes(api: Api) {
 
     // ---------- starting over ----------
 
+    // Archiving keeps the party for the next chapter: only the shared session output goes,
+    // and a new join code is minted. A backup is written first, before anything is deleted.
+    post("/api/gm/archive") {
+        if (!call.requireGm(api)) return@post
+        val backup = backupBefore(api, "before-archive")
+        val archived = api.store.archiveSession()
+        // The session changed, so devices drop their offline copy and re-join with the new code.
+        api.hub.emit("table.reset")
+        api.hub.emitGm("host.changed", "host")
+        call.respond(
+            OkResponse(
+                message = "Archived: ${archived.messages} messages, ${archived.notes} notes, ${archived.rolls} rolls. " +
+                    "Players, characters and their journals carry over. A new join code is ready. " +
+                    "Backup: $backup",
+            ),
+        )
+    }
+
     // Clearing the table and purging kicked players are deliberately two buttons. Clearing
     // ends the session and sends everyone back to the join screen; purging only removes the
     // players the GM already kicked. Both write a backup first, before anything is deleted.

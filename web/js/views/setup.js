@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, clear, btn, chip, empty, pill, toast, contrastRatio } from '../ui.js';
+import { el, clear, btn, empty, toast, contrastRatio } from '../ui.js';
 import { state } from '../state.js';
 
 export const id = 'setup';
@@ -447,12 +447,32 @@ function startingOverCard(paint) {
       class: 'meta',
       text: 'Clearing the table erases what the session produced and sends everyone back to the join ' +
         'screen with a new join code. Purging only deletes the players you kicked, with everything ' +
-        'of theirs. Both write a backup copy into data/sessions/ before touching anything.',
+        'of theirs. Archiving keeps the players, their characters and journals, but backs up and ' +
+        'clears the chat log, GM notes and dice rolls, then mints a new join code. All three write ' +
+        'a backup copy into data/sessions/ before touching anything.',
     }),
   );
 
   card.append(
     el('div', { class: 'row' }, [
+      btn('Archive & new chapter', async () => {
+        const sure = window.confirm(
+          'Archive this chapter?\n\n' +
+            'The chat log, GM notes and dice rolls are backed up and cleared, and a new join code ' +
+            'is minted so the party joins the next chapter.\n\n' +
+            'Players, their characters, private journals, unlocks, towns and shops carry over. ' +
+            'A backup copy is written first.',
+        );
+        if (!sure) return;
+        try {
+          const result = await api.gm.archive();
+          toast(result.message || 'Chapter archived.');
+          state.gm = await api.gm.state();
+          paint();
+        } catch (error) {
+          toast(error.message);
+        }
+      }, { class: 'btn' }),
       btn('Clear the table', async () => {
         const sure = window.confirm(
           'Clear the table?\n\n' +
@@ -509,6 +529,3 @@ function startingOverCard(paint) {
 
   return card;
 }
-
-export const unusedPill = pill;
-export const unusedChip = chip;

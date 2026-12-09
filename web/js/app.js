@@ -15,15 +15,15 @@ import { alertsBlocked, alertsEnabled, alertsSupported, checkAlerts, initCues, m
 import * as messages from './views/messages.js';
 import * as notes from './views/notes.js';
 import * as mynotes from './views/mynotes.js';
+import * as character from './views/character.js';
 import * as scriptora from './views/scriptora.js';
 import * as books from './views/books.js';
 import * as bestiary from './views/bestiary.js';
 import * as shops from './views/shops.js';
 import * as dice from './views/dice.js';
-import * as character from './views/character.js';
 import * as setup from './views/setup.js';
 
-const VIEWS = [messages, notes, mynotes, scriptora, books, bestiary, shops, dice, character, setup];
+const VIEWS = [messages, notes, mynotes, character, scriptora, books, bestiary, shops, dice, setup];
 
 const screens = {
   boot: document.getElementById('boot'),
@@ -217,12 +217,12 @@ const TILE_ICONS = {
   messages: '<path d="M4 5.5h16v10H9.5L5 19z"/>',
   notes: '<path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9.5 9h5M9.5 12.5h5M9.5 16h3"/>',
   mynotes: '<path d="M4.5 19.5h4l9-9-4-4-9 9z"/><path d="M13 7l1.5-1.5 4 4L17 11"/>',
+  character: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/>',
   scriptora: '<path d="M12 6.5c-2-1.5-4.5-2-7.5-2v13c3 0 5.5.5 7.5 2 2-1.5 4.5-2 7.5-2v-13c-3 0-5.5.5-7.5 2z"/><path d="M12 6.5v13"/>',
   books: '<path d="M6 4.5h9a2 2 0 012 2v13l-3-2-3 2-3-2-3 2V6.5a2 2 0 012-2z"/><path d="M9 8h6M9 11h6"/>',
   bestiary: '<path d="M12 12.5c-2.8 0-4.6 1.9-4.6 3.8 0 1.6 2 2.7 4.6 2.7s4.6-1.1 4.6-2.7c0-1.9-1.8-3.8-4.6-3.8z"/><circle cx="7" cy="8.6" r="1.8"/><circle cx="17" cy="8.6" r="1.8"/><circle cx="10.4" cy="5.6" r="1.8"/><circle cx="13.6" cy="5.6" r="1.8"/>',
   shops: '<path d="M5.5 8.5h13l-1 11h-11z"/><path d="M9 8.5V7a3 3 0 016 0v1.5"/>',
   dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
-  character: '<circle cx="12" cy="8.5" r="3.2"/><path d="M5.5 20c0-3.6 2.9-5.6 6.5-5.6s6.5 2 6.5 5.6"/>',
   setup: '<circle cx="12" cy="12" r="2.8"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/>',
 };
 
@@ -287,6 +287,10 @@ async function renderTab() {
       }
     }
 
+    // A player's own character can change while they sit on another section (the GM approves
+    // a new one), so this section reads it fresh instead of trusting the copy from sign-in.
+    if (!state.isGm && state.tab === 'character') await refreshMe();
+
     const content = await view.render();
     clear(main);
     main.append(sectionHead(view), content);
@@ -310,6 +314,21 @@ async function renderTab() {
     }
   } finally {
     rendering = false;
+  }
+}
+
+/**
+ * Re-reads who this device is, so the top bar and the Character section show a character the
+ * GM has just approved. A failed read keeps the copy from sign-in.
+ */
+async function refreshMe() {
+  try {
+    state.me = await api.me();
+    rememberMe(state.me);
+    document.getElementById('identity').textContent =
+      [state.me.character?.name, state.me.realName].filter(Boolean).join(' · ');
+  } catch {
+    /* keep the last known character */
   }
 }
 
@@ -594,6 +613,9 @@ async function handleEvent(event) {
   if (event.type === 'players.changed' || event.type === 'requests.changed' || event.type === 'party.changed' || event.type === 'host.changed' || event.type === 'conditions.changed') {
     refreshGm();
   }
+
+  // A player hears this when the GM approves their new character.
+  if (event.type === 'players.changed' && !state.isGm) await refreshMe();
 
   if (event.type === 'races.changed') {
     try {

@@ -8,7 +8,7 @@
  * Bump the version when the shell file list changes.
  */
 
-const SHELL = 'tc-shell-v8';
+const SHELL = 'tc-shell-v16';
 const DATA = 'tc-data-v3';
 
 // The reference sections a phone should keep reading at a table with no Wi-Fi.
@@ -42,12 +42,17 @@ const SHELL_FILES = [
   '/js/views/messages.js',
   '/js/views/notes.js',
   '/js/views/mynotes.js',
+  '/js/views/character.js',
   '/js/views/scriptora.js',
   '/js/views/books.js',
   '/js/views/bestiary.js',
   '/js/views/shops.js',
   '/js/views/dice.js',
-  '/js/views/character.js',
+  '/js/dice3d.js',
+  '/js/vendor/dice/three.min.js',
+  '/js/vendor/dice/cannon.min.js',
+  '/js/vendor/dice/teal.js',
+  '/js/vendor/dice/dice.js',
   '/js/views/setup.js',
 ];
 
@@ -55,7 +60,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL)
-      .then((cache) => cache.addAll(SHELL_FILES))
+      // One file at a time: an older host that is missing a newer file must not leave the
+      // whole shell un-updated, which would keep serving the build before it.
+      .then((cache) => Promise.all(SHELL_FILES.map((file) => cache.add(file).catch(() => {}))))
       .then(() => self.skipWaiting()),
   );
 });

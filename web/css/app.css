@@ -943,3 +943,37 @@ body.offline .main select {
   gap: 0.4rem;
   margin-top: 0.8rem;
 }
+
+/* ---------- dice ---------- */
+
+.dice-tray {
+  position: relative;
+  height: 200px;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.dice-tray canvas {
+  display: block;
+}
+
+/* Before the first throw there is no canvas yet, so the tray says what it is for. */
+.dice-tray:empty::after {
+  content: "Roll to throw the dice";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.85em;
+  opacity: 0.5;
+  pointer-events: none;
+}
+/* A device that cannot draw the dice says so, instead of a silent empty box. */
+.dice-tray[data-note]:empty::after {
+  content: attr(data-note);
+  padding: 0 1rem;
+  text-align: center;
+  opacity: 0.75;
+}
