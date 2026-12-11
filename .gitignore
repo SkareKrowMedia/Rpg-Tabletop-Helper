@@ -15,3 +15,7 @@ local.properties
 # Built install packages belong in the Releases tab, not in commits.
 *.apk
 *.aab
+
+# The release signing key and its passwords never go into the repository.
+keystore/
+keystore.properties

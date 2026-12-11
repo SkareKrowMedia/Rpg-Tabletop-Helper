@@ -313,6 +313,8 @@ Later changes are imported by the GM - the app will not silently overwrite curat
   `web/` - the single UI used by every device (plain ES modules, no build step).
   `docs/master-notes.md` - the design source of truth.
 - `./gradlew :desktop:run` hosts; `./gradlew :desktop:installDist` produces a runnable folder.
+- The release APK is signed with `keystore/release.jks` and `keystore.properties`. Both stay out
+  of git; back them up, because a new key cannot update a copy that is already installed.
 - `bash tools/smoke-test.sh` runs the end-to-end checks against a running host. It starts from
   a clean campaign, so point the host at a throwaway folder first:
   `TC_DATA=/tmp/scratch ./gradlew :desktop:run`.

@@ -132,6 +132,16 @@ check "roll has two dice" "2" "$(echo "$ROLL" | pick "len(d[0]['results'])")"
 check "roll total in range" "1" "$(echo "$ROLL" | pick "1 if 3 <= d[0]['total'] <= 13 else 0")"
 check "gm sees the roll" "1" "$(curl -sk -b "$GMJAR" "$BASE/api/gm/dice/rolls" | pick "len(d)")"
 
+echo "== private gm dice =="
+GM_ROLL="$(curl -sk -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"count":1,"sides":20,"modifier":0}' "$BASE/api/gm/dice/roll")"
+check "gm roll is recorded" "1" "$(echo "$GM_ROLL" | pick "len([r for r in d if r['playerId'] is None])")"
+check "gm log keeps the gm roll" "1" "$(curl -sk -b "$GMJAR" "$BASE/api/gm/dice/rolls" | pick "len([r for r in d if r['playerId'] is None])")"
+check "player log hides the gm roll" "0" "$(curl -sk -b "$PJAR" "$BASE/api/dice/rolls" | pick "len([r for r in d if r['playerId'] is None])")"
+check "player roll reply hides the gm roll" "0" "$(curl -sk -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"count":1,"sides":4,"modifier":0}' "$BASE/api/dice/roll" | pick "len([r for r in d if r['playerId'] is None])")"
+check "player still sees own rolls" "2" "$(curl -sk -b "$PJAR" "$BASE/api/dice/rolls" | pick "len([r for r in d if r['playerId'] is not None])")"
+
 echo "== notes =="
 check "gm creates a note" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
   -d '{"title":"Session goal","body":"Find the shard.","visibility":"all","pinned":true}' "$BASE/api/gm/notes")"
