@@ -13,8 +13,17 @@ accounts, no pictures.
 - **Android host and player:** the same app hosts on the tablet and serves this same UI from
   inside the APK, and it joins another host as a player. The three sample CSVs are seeded on first
   launch, never duplicated on restart, and hosting keeps running while the screen is off.
-- **Planned:** a real-device playtest with two phones (checklist and how to capture failures:
-  `docs/playtest.md`).
+- **Playtest:** a real-device playtest with two phones is in progress (checklist and how to
+  capture failures: `docs/playtest.md`).
+
+---
+
+## Installing
+
+- **Android:** download the latest `table-companion-<version>-release.apk` from the GitHub
+  **Releases** page, then tap it to install. Allow install from your browser or file manager when
+  Android asks. No account is needed.
+- **Desktop:** see **Hosting a session** below. It needs Java 21.
 
 ---
 
@@ -65,7 +74,9 @@ file described under **Your journal** below.
   greyed out.
 - **Bestiary** - only the monsters the GM has revealed.
 - **Shops** - only towns the party has visited; your own town is highlighted.
-- **Dice** - every roll happens on the host and is visible to the whole table, including the GM.
+- **Dice** - every roll happens on the host. Player rolls are visible to the whole table; the GM's
+  rolls stay on the GM console. The dice land on a 3D tray, and your face colour is remembered on
+  your device.
 - **Character** - your character's name and race, and a **New character** button for when your
   character dies. It asks for a name and a race, then the GM approves it; the old character is
   retired. Unlocked Scriptora and visited towns carry over between characters. There is no
@@ -220,7 +231,8 @@ as themselves on a shared tablet.
 - **Bestiary** - reveal monsters one at a time. Incomplete stubs stay hidden from players.
 - **Shops** - mark a town visited (that shares it with the whole party), move the party or a single
   character, hide a shop, edit stock notes.
-- **Dice** - your rolls appear in the same shared log as everyone else's.
+- **Dice** - your rolls stay on your console and are not shown to players; player rolls appear in
+  your log.
 - **Setup** - theme (with a contrast warning, pushed live to all devices), race list, the blessing
   and curse list, CSV import with preview, session backup, new join code, archive and new chapter.
 
@@ -305,3 +317,14 @@ Later changes are imported by the GM - the app will not silently overwrite curat
   a clean campaign, so point the host at a throwaway folder first:
   `TC_DATA=/tmp/scratch ./gradlew :desktop:run`.
 - `python tools/pipe_tables_to_csv.py` regenerates `data/sample/*.csv` from `data/sample/raw/`.
+
+---
+
+## License
+
+Table Companion is free software under the GNU General Public License, version 3. See
+[`LICENSE`](LICENSE) for the full text.
+
+Third-party components and their licences are listed in
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The sample data has its own provenance note in
+[`data/sample/README.md`](data/sample/README.md).

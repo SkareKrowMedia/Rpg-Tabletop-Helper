@@ -58,7 +58,7 @@ export async function render() {
 }
 
 export async function context() {
-  return el('p', { class: 'meta', text: 'Every roll happens on the server and appears for the whole table — no hidden rolls.' });
+  return el('p', { class: 'meta', text: 'Every roll happens on the server. Player rolls appear for the whole table; the GM\u2019s rolls stay on the GM console.' });
 }
 
 function view(paint) {

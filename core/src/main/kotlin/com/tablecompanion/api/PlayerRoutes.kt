@@ -395,7 +395,8 @@ fun Route.playerRoutes(api: Api) {
 
     get("/api/dice/rolls") {
         call.requireIntent(api.store) ?: return@get
-        call.respond(api.recentRolls())
+        // GM rolls stay on the GM console; players only ever see their own table's rolls.
+        call.respond(api.recentRolls(includeGm = false))
     }
 
     post("/api/dice/roll") {
@@ -409,7 +410,7 @@ fun Route.playerRoutes(api: Api) {
         val (results, total) = Dice.roll(spec)
         api.store.dice.record(api.session().id, intent.player.id, intent.character?.id, spec.label, results, total)
         api.hub.emitAll("dice.changed", "dice")
-        call.respond(api.recentRolls())
+        call.respond(api.recentRolls(includeGm = false))
     }
 
     // ---------- new character ----------
@@ -444,8 +445,8 @@ fun Route.playerRoutes(api: Api) {
 
 // ---------- shared mapping helpers ----------
 
-fun Api.recentRolls(): List<DiceRollDto> =
-    store.dice.recent(session().id).map { row ->
+fun Api.recentRolls(includeGm: Boolean = true): List<DiceRollDto> =
+    store.dice.recent(session().id, includeGm = includeGm).map { row ->
         DiceRollDto(
             id = row.id,
             playerId = row.playerId,

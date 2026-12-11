@@ -26,13 +26,18 @@ class DiceStore(private val db: Db) {
         )
     }
 
-    fun recent(sessionId: Long, limit: Int = 50): List<DiceRollRow> = db.read { connection ->
+    /**
+     * The latest rolls. [includeGm] is false for players: GM rolls are kept on the GM console,
+     * so they never leave the host. A GM roll has no player row, which is how it is told apart.
+     */
+    fun recent(sessionId: Long, limit: Int = 50, includeGm: Boolean = true): List<DiceRollRow> = db.read { connection ->
+        val visibility = if (includeGm) "" else " AND d.player_id IS NOT NULL"
         connection.query(
             """SELECT d.*, COALESCE(p.real_name, 'GM') AS player_name, c.name AS character_name
                FROM dice_rolls d
                LEFT JOIN players p ON p.id = d.player_id
                LEFT JOIN characters c ON c.id = d.character_id
-               WHERE d.session_id = ?
+               WHERE d.session_id = ?$visibility
                ORDER BY d.id DESC
                LIMIT ?""",
             sessionId,

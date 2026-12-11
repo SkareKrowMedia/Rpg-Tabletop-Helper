@@ -8,7 +8,7 @@
  * Bump the version when the shell file list changes.
  */
 
-const SHELL = 'tc-shell-v16';
+const SHELL = 'tc-shell-v17';
 const DATA = 'tc-data-v3';
 
 // The reference sections a phone should keep reading at a table with no Wi-Fi.

@@ -654,7 +654,9 @@ fun Route.gmRoutes(api: Api) {
         }
         val (results, total) = Dice.roll(spec)
         api.store.dice.record(api.session().id, null, null, spec.label, results, total)
-        api.hub.emitAll("dice.changed", "dice")
+        // A GM roll is private: only GM consoles hear about it, and the player read route
+        // leaves it out, so it never reaches a phone.
+        api.hub.emitGm("dice.changed", "dice")
         call.respond(api.recentRolls())
     }
 

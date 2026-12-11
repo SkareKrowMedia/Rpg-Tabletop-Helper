@@ -11,7 +11,7 @@
 
 **Goal:** A local-network app where the GM hosts a session and players connect from phones/laptops to receive messages, notes, and reference data (Scriptora, bestiary, shops), and roll dice. No internet needed, no accounts, no pictures (for now).
 
-**Non-goals (v1):** image sharing, internet play, cloud accounts, voice/video, combat automation, item/inventory tracking, message read receipts (the GM can see players at the table), hidden dice rolls.
+**Non-goals (v1):** image sharing, internet play, cloud accounts, voice/video, combat automation, item/inventory tracking, message read receipts (the GM can see players at the table).
 
 **Scope principle (decided):** this is a **convenience tool for a table of 4-6 friends, not mission-critical software.** Prefer simple solutions over clever ones; if something is hard, cut it or defer it. Security stays as designed because it is cheap, and it keeps strangers out.
 
@@ -109,7 +109,7 @@ This guarantees the interface is identical everywhere and means you maintain **o
 - **Scriptora:** shows **only entries the GM has unlocked for that player** (decided), with search over those entries. Locked entries are completely hidden, not greyed out, so players cannot see what exists.
 - **Shops:** shows **only towns the party has visited or is currently in** (decided), with their shops and wares. The current town is highlighted. Undiscovered towns are hidden entirely.
 - **My Character:** name, race, real name, and a **New Character** button for when a character dies (see 4.3).
-- **Dice:** d4, d6, d8, d10, d20, d100 buttons; choose count (e.g., 2d6) and an optional modifier. **Every roll is visible to everyone at the table, including the GM** (decided), shown in a shared roll log.
+- **Dice:** d4, d6, d8, d10, d20, d100 buttons; choose count (e.g., 2d6) and an optional modifier. The dice land on a **3D tray** (three.js), and the face colour is remembered per device. **Player rolls are visible to everyone at the table, including the GM; GM rolls stay on the GM console** (decided), shown in a shared roll log.
 - **Offline reading (decided):** Scriptora, the bestiary and the shops are read once after sign-in and kept on the device, so a phone that loses Wi-Fi keeps reading them (the service worker serves its saved copy; the page keeps one as well). Changes stay disabled until the host is reachable again.
 - **My Notes (decided: players can save their own notes):** private notes stored **on the host server**, tied to the player's identity token, with autosave. Optionally cached in the browser for drafts and offline viewing. Players can export their notes as a text file. **Decided: player notes are private to the player; the GM cannot read them.** (Messages are different: the GM sees all messages.) See 9.5 for the reasoning.
 
@@ -401,8 +401,9 @@ GM controls (decided: towns are explored together):
 
 - Buttons: **d4, d6, d8, d10, d20, d100** (decided), with a dice count and optional +/- modifier.
 - **Roll on the server** with a secure random generator (avoids client tampering). d100 returns 1-100.
-- **Every roll is shown to everyone at the table** in a shared roll log (who rolled, which dice, each result, total). No hidden rolls (decided).
-- The GM can roll too, and GM rolls appear in the same log.
+- **Player rolls are shown to everyone at the table** in a shared roll log (who rolled, which dice, each result, total).
+- **The GM can roll too, but a GM roll stays on the GM console.** It is not sent to players and is left out of the player read route (decided).
+- The dice are thrown on a **3D tray**, so the animation agrees with the logged result.
 - Keep the last N rolls (e.g., 50) per session; rolls are saved with the session file.
 
 ---
@@ -517,7 +518,7 @@ None. All planning questions are answered. New questions will be added here as t
 | Towns/shops | Towns hidden until visited; visited is party-wide; current town tracked per character; GM-only control for now (built as a permission) |
 | Characters | Race list GM-editable (5 now, 12 later); knowledge carries over, physical items do not; no item tracking in v1 |
 | Bestiary | Hidden from players until the GM reveals; flat template; trait value 8 = midrange; highest trait = governing trait |
-| Dice | d4, d6, d8, d10, d20, d100; all rolls visible to everyone |
+| Dice | d4, d6, d8, d10, d20, d100; player rolls visible to everyone; GM rolls private to the GM console |
 | Notifications | No background buzz in browsers for v1 |
 | Backup | Save session to a file is enough |
 | Pictures | None for now |
@@ -528,6 +529,7 @@ None. All planning questions are answered. New questions will be added here as t
 
 | Date | Decision |
 |---|---|
+| 2026-12-10 | GM dice rolls are private: only GM consoles receive the update, and the player read route leaves them out. Player rolls stay shared. |
 | 2026-12-07 | The service worker's reference cache is scoped per person (X-TC-Scope header), so two players sharing one browser cannot read each other's cached Scriptora/bestiary/shops while offline. The cache name bumped to tc-data-v3 to drop older unscoped entries. |
 | 2026-12-07 | Reference reading works offline: Scriptora, the bestiary and the shops are warmed after sign-in, cached by the service worker (and in the page's per-person copy), and served when the host is unreachable or slow. Only reads; changes stay disabled offline. |
 | 2026-12-07 | Clearing the table and purging kicked players are two separate actions. Clearing ends the session (players, characters, messages, notes, journals, rolls, unlocks) and rotates the join code, keeping theme, races, the condition list and imported reference data; purging removes only revoked players and their material. Both back up the campaign file first. |
