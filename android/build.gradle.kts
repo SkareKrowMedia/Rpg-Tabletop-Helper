@@ -79,5 +79,5 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     // CIO has no TLS support in Ktor 3, so the tablet hosts on Netty like the desktop does.
-    implementation("io.ktor:ktor-server-netty:3.2.3")
+    implementation("io.ktor:ktor-server-netty:3.6.2")
 }
