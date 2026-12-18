@@ -79,6 +79,11 @@ BESTIARY="$(curl -sk -b "$GMJAR" -H 'Content-Type: application/octet-stream' \
 check "bestiary rows imported" "1" "$(echo "$BESTIARY" | pick "1 if d['imported'] > 40 else 0")"
 check "bestiary skips spacer rows" "1" "$(echo "$BESTIARY" | pick "1 if d['skipped'] > 0 else 0")"
 
+BOOKS="$(curl -sk -b "$GMJAR" -H 'Content-Type: application/octet-stream' \
+  --data-binary @data/sample/books.csv "$BASE/api/gm/import/commit?kind=books")"
+check "books imported" "14" "$(echo "$BOOKS" | pick "d['imported']")"
+check "books study text reads cleanly" "0" "$(echo "$BOOKS" | pick "len(d['warnings'])")"
+
 STATE="$(curl -sk -b "$GMJAR" "$BASE/api/gm/state")"
 JOIN_CODE="$(echo "$STATE" | pick "d['host']['joinCode']")"
 check "join code length" "6" "${#JOIN_CODE}"
@@ -207,6 +212,65 @@ RID4="$(echo "$JOIN4" | pick "d['requestId']")"
 check "unknown player cannot be relinked" "400" "$(code -b "$GMJAR" -X POST "$BASE/api/gm/requests/$RID4/approve?linkPlayerId=9999")"
 check "a refused relink changes nothing" "200" "$(code -b "$GMJAR" -X POST "$BASE/api/gm/requests/$RID4/deny")"
 check "no player was created by the refusal" "2" "$(curl -sk -b "$GMJAR" "$BASE/api/gm/state" | pick "len(d['players'])")"
+
+echo "== books and study =="
+GM_BOOKS="$(curl -sk -b "$GMJAR" "$BASE/api/gm/books")"
+BOOK_PICK="[b for b in d if b['title'].startswith('Phillip')][0]"
+BID="$(echo "$GM_BOOKS" | pick "$BOOK_PICK['id']")"
+OTHER_BID="$(echo "$GM_BOOKS" | pick "[b for b in d if b['id'] != $BID][0]['id']")"
+check "book study text is trackable" "1" "$(echo "$GM_BOOKS" | pick "1 if $BOOK_PICK['trackable'] else 0")"
+check "book has seven volumes" "7" "$(echo "$GM_BOOKS" | pick "len($BOOK_PICK['studyVolumes'])")"
+check "book skill point cap is the sum of solo reads" "32" "$(echo "$GM_BOOKS" | pick "$BOOK_PICK['studyCap']")"
+check "book group rate is half rounded down" "1" "$(echo "$GM_BOOKS" | pick "$BOOK_PICK['studyVolumes'][0]['groupPoints']")"
+check "a locked book is hidden from the player" "0" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "len(d)")"
+check "gm unlocks the book for the table" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemIds\":[$BID],\"all\":true}" "$BASE/api/gm/books/unlock")"
+check "unlocked book is visible to the player" "1" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "len(d)")"
+code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":1,\"mode\":\"solo\"}" "$BASE/api/books/study" >/dev/null
+check "solo read earns the top of the tier" "3" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+check "solo read posts no party note" "0" "$(curl -sk -b "$PJAR" "$BASE/api/messages" | pick "len([m for m in d if 'with the group' in m['body']])")"
+code -b "$GMJAR" -X POST -H 'Content-Type: application/json' -d '{"paused":true}' "$BASE/api/gm/party-chat" >/dev/null
+check "a paused party chat refuses a group read" "403" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":5,\"mode\":\"group\"}" "$BASE/api/books/study")"
+check "a refused group read awards nothing" "3" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+code -b "$GMJAR" -X POST -H 'Content-Type: application/json' -d '{"paused":false}' "$BASE/api/gm/party-chat" >/dev/null
+code -b "$GMJAR" -X POST -H 'Content-Type: application/json' -d '{"muted":true}' "$BASE/api/gm/players/$P1_ID/mute" >/dev/null
+check "a muted player cannot declare a group read" "403" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":5,\"mode\":\"group\"}" "$BASE/api/books/study")"
+check "a muted player can still study solo" "200" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":2,\"mode\":\"solo\"}" "$BASE/api/books/study")"
+code -b "$GMJAR" -X POST -H 'Content-Type: application/json' -d '{"muted":false}' "$BASE/api/gm/players/$P1_ID/mute" >/dev/null
+check "group read is accepted" "200" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":5,\"mode\":\"group\"}" "$BASE/api/books/study")"
+check "group read earns the reduced rate" "8" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+check "group read declares to the party" "1" "$(curl -sk -b "$P2JAR" "$BASE/api/messages" | pick "len([m for m in d if 'with the group' in m['body']])")"
+code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":5,\"mode\":\"group\"}" "$BASE/api/books/study" >/dev/null
+check "no second declaration is posted" "1" "$(curl -sk -b "$P2JAR" "$BASE/api/messages" | pick "len([m for m in d if 'with the group' in m['body']])")"
+check "a volume read again still awards once" "8" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+for v in 3 4 6 7; do
+  code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+    -d "{\"itemId\":$BID,\"volume\":$v,\"mode\":\"solo\"}" "$BASE/api/books/study" >/dev/null
+done
+check "whole set earns the cap minus the group loss" "29" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+check "changing a group read to solo is accepted" "200" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":5,\"mode\":\"solo\"}" "$BASE/api/books/study")"
+check "every volume solo reaches the cap" "32" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+check "awarded equals the book cap" "1" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "1 if d[0]['studyAwarded'] == d[0]['studyCap'] else 0")"
+code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":7,\"mode\":\"solo\"}" "$BASE/api/books/study" >/dev/null
+check "reading the last volume again cannot pass the cap" "32" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+check "clearing a mark is accepted" "200" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":7,\"mode\":null}" "$BASE/api/books/study")"
+check "clearing a mark removes its points" "22" "$(curl -sk -b "$PJAR" "$BASE/api/books" | pick "d[0]['studyAwarded']")"
+check "gm sees the player's study record" "1" "$(curl -sk -b "$GMJAR" "$BASE/api/gm/books" | pick "len([s for b in d if b['id'] == $BID for s in b['studyByPlayer'] if s['playerId'] == $P1_ID and s['read'] == 6 and s['awarded'] == 22])")"
+check "a volume outside the book is rejected" "400" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":99,\"mode\":\"solo\"}" "$BASE/api/books/study")"
+check "an unknown study mode is rejected" "400" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$BID,\"volume\":1,\"mode\":\"free\"}" "$BASE/api/books/study")"
+check "a locked book cannot be studied" "400" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d "{\"itemId\":$OTHER_BID,\"volume\":1,\"mode\":\"solo\"}" "$BASE/api/books/study")"
 
 echo
 echo "passed: $pass   failed: $fail"

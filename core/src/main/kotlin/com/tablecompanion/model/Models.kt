@@ -156,7 +156,36 @@ data class BookDto(
     val setBonus: String = "",
     val unlocked: Boolean = false,
     val unlockedPlayerIds: List<Long> = emptyList(),
+    /** True when the book's text gave a readable volume list and study yield. */
+    val trackable: Boolean = false,
+    val studyVolumes: List<BookVolumeDto> = emptyList(),
+    /** The most skill points the whole book can add to one player. */
+    val studyCap: Int = 0,
+    /** The skill points this player has earned from the book so far. */
+    val studyAwarded: Int = 0,
+    /** The volumes this player has read. */
+    val studyMarks: List<BookMarkDto> = emptyList(),
+    /** Every player's progress with the book, for the GM console. */
+    val studyByPlayer: List<BookStudyDto> = emptyList(),
 )
+
+/** One volume of a book, in reading order, with the points each way of reading it awards. */
+@Serializable
+data class BookVolumeDto(
+    val index: Int,
+    val label: String,
+    val tier: Int,
+    val soloPoints: Int,
+    val groupPoints: Int,
+)
+
+/** A volume a player has read: "solo" earns the full rate, "group" the reduced rate. */
+@Serializable
+data class BookMarkDto(val volume: Int, val mode: String, val readAt: String)
+
+/** One player's study of a book: how many volumes, and how many skill points out of the cap. */
+@Serializable
+data class BookStudyDto(val playerId: Long, val realName: String, val read: Int, val awarded: Int)
 
 @Serializable
 data class BestiaryEntryDto(

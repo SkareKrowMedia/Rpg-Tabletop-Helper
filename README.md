@@ -72,6 +72,9 @@ file described under **Your journal** below.
   owns that machine is the real limit.)
 - **Scriptora** - only the entries the GM has unlocked for you. Locked entries are absent, not
   greyed out.
+- **Books** - only the books the GM has unlocked for you. Each one has a study tracker for its
+  volumes: mark a volume as read solo or with the group, and watch the book's skill point cap.
+  See **Books and study** below.
 - **Bestiary** - only the monsters the GM has revealed.
 - **Shops** - only towns the party has visited; your own town is highlighted.
 - **Dice** - every roll happens on the host. Player rolls are visible to the whole table; the GM's
@@ -102,6 +105,42 @@ file described under **Your journal** below.
   not from the host. It is only what that device has already read, so a phone that never opened
   the table has nothing to show. **Leave** in the top bar deletes that saved copy as well as the
   session, which is what you want on a shared tablet.
+
+### Books and study
+
+The **Books** tab lists only the books the GM has unlocked for you. Each card shows the skills the
+book teaches, its volumes and its set bonus, plus a **Study progress** line with your skill points.
+
+- **Volumes.** The volume list comes from the book's "Volume Breakdown", such as
+  `7 Volumes (4 Beginner, 2 Intermediate, 1 Expert)`. Reading order follows that list: the first
+  four volumes are Beginner, the next two Intermediate, the last one Expert.
+- **Solo study.** You read alone. The volume earns the top value of its tier's study yield:
+  Tier 1 (`+2-3 pts`) earns 3, Tier 2 (`+5 pts`) earns 5, Tier 3 (`+10 pts`) earns 10.
+- **Group study.** You read with the table. Tap **Group** and the app declares it in the party
+  chat for everyone, the GM included, to see, for example: `Thorin studies "Phillip's Wilderness
+  Survival Tips", Volume 5 of 7 (Intermediate) with the group. Group rate: +2 skill points.`
+  The volume then earns half the solo rate, rounded down, but never less than 1: 1, 2 or 5 for
+  the same tiers. The declaration follows the party chat rules: if the GM has paused the party
+  chat or muted you, the group read is refused with a message and nothing changes. Solo study
+  still works.
+- **The cap.** A book can add only so many skill points to your skills. The cap is the sum of
+  every volume at the solo rate: 32 for that 7-volume book (4 x 3 + 2 x 5 + 1 x 10). The card
+  shows `earned of cap`, such as `5 of 32`. Each volume counts once, so reading a volume again
+  or changing how you read it can never pass the cap.
+- **Changing or clearing a mark.** Tap the other button to change a solo read to group, or the
+  reverse. Changing to group posts the declaration once. Tap a lit button again to clear the
+  mark, for example after a mistake; clearing removes that volume's points.
+- **Offline.** You can read the books while the host is away, but marking a volume needs the
+  host. A mark made offline is refused with a message instead of being saved.
+- **When a book is not trackable.** If the book's volume or yield text cannot be read, the card
+  says study tracking is off for that book, and the GM sees a warning at import.
+- **Pace.** The "(1 Night)" part of the yield stays on the card as a reference. The app does not
+  track nights of study.
+
+Your study record belongs to you, not to one character. It stays when your character dies and
+when the GM starts a new chapter. It is removed when the GM clears the table or removes you from
+the campaign. In the GM's **Books** tab each book shows every player's progress: volumes read and
+skill points earned out of the cap.
 
 ### Your journal
 

@@ -65,6 +65,7 @@ class Store(private val db: Db, campaignName: String, sessionName: String) {
         session.update("DELETE FROM notes WHERE campaign_id = ?", campaign)
         session.update("DELETE FROM player_notes WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM journal_volumes WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
+        session.update("DELETE FROM book_study WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM player_conditions WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM scriptora_unlocks WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM character_location WHERE character_id IN (SELECT id FROM characters WHERE campaign_id = ?)", campaign)
@@ -167,6 +168,7 @@ class Store(private val db: Db, campaignName: String, sessionName: String) {
             "DELETE FROM dice_rolls WHERE player_id = ?",
             "DELETE FROM player_notes WHERE player_id = ?",
             "DELETE FROM journal_volumes WHERE player_id = ?",
+            "DELETE FROM book_study WHERE player_id = ?",
             "DELETE FROM player_conditions WHERE player_id = ?",
             "DELETE FROM scriptora_unlocks WHERE player_id = ?",
         )

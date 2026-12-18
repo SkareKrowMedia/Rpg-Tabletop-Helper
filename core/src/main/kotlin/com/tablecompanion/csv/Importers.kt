@@ -155,6 +155,11 @@ object Importers {
                 setBonus = row.getOrNull(bonusCol)?.trim().orEmpty(),
             )
         }
+        items.forEach { item ->
+            if (com.tablecompanion.books.StudyPlan.of(item) == null) {
+                warnings += "Book '$item.title': volume breakdown or study yield could not be read; study tracking is off for it."
+            }
+        }
         return Parsed(items, header.map { it.trim() }, warnings, skipped)
     }
 

@@ -121,6 +121,15 @@ data class ReferenceRow(
     val visible: Boolean,
 )
 
+/** A volume of a book that a player has read, and how: "solo" or "group". */
+data class BookStudyRow(
+    val playerId: Long,
+    val itemId: Long,
+    val volume: Int,
+    val mode: String,
+    val readAt: String,
+)
+
 data class TownRow(val id: Long, val name: String, val visited: Boolean)
 
 data class ShopRow(

@@ -180,6 +180,71 @@ class CatalogStore(private val db: Db) {
         )
     }
 
+    // ---------- book study ----------
+
+    /** The volumes of one book that [playerId] has read, oldest volume first. */
+    fun studyMarksFor(playerId: Long, itemId: Long): List<BookStudyRow> = db.read { connection ->
+        connection.query(
+            "SELECT * FROM book_study WHERE player_id = ? AND reference_item_id = ? ORDER BY volume",
+            playerId,
+            itemId,
+        ) { row ->
+            BookStudyRow(
+                row.getLong("player_id"),
+                row.getLong("reference_item_id"),
+                row.getInt("volume"),
+                row.getString("mode"),
+                row.getString("read_at"),
+            )
+        }
+    }
+
+    /** Every study mark in the campaign, so the GM console can show each player's progress. */
+    fun studyMarksForCampaign(campaignId: Long): List<BookStudyRow> = db.read { connection ->
+        connection.query(
+            """SELECT s.* FROM book_study s
+               JOIN players p ON p.id = s.player_id
+               WHERE p.campaign_id = ?
+               ORDER BY s.reference_item_id, s.player_id, s.volume""",
+            campaignId,
+        ) { row ->
+            BookStudyRow(
+                row.getLong("player_id"),
+                row.getLong("reference_item_id"),
+                row.getInt("volume"),
+                row.getString("mode"),
+                row.getString("read_at"),
+            )
+        }
+    }
+
+    /**
+     * Records that [playerId] read one volume of a book, or clears the mark when [mode] is
+     * null. The primary key holds one row per volume, so reading a volume again replaces its
+     * mode instead of adding another award.
+     */
+    fun setBookStudy(playerId: Long, itemId: Long, volume: Int, mode: String?) = db.tx { connection ->
+        if (mode == null) {
+            connection.update(
+                "DELETE FROM book_study WHERE player_id = ? AND reference_item_id = ? AND volume = ?",
+                playerId,
+                itemId,
+                volume,
+            )
+        } else {
+            connection.update(
+                """INSERT OR REPLACE INTO book_study(player_id, reference_item_id, volume, mode, read_at)
+                   VALUES(?,?,?,?,?)""",
+                playerId,
+                itemId,
+                volume,
+                mode,
+                now(),
+            )
+        }
+        Unit
+    }
+
     // ---------- bestiary ----------
 
     fun bestiaryAll(campaignId: Long): List<ReferenceRow> = db.read { connection ->

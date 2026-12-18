@@ -2,6 +2,8 @@ package com.tablecompanion.api
 
 import com.tablecompanion.AppJson
 import com.tablecompanion.auth.Tokens
+import com.tablecompanion.books.StudyPlan
+import com.tablecompanion.books.toDtos
 import com.tablecompanion.csv.BestiaryRow
 import com.tablecompanion.csv.BookItem
 import com.tablecompanion.csv.Csv
@@ -11,6 +13,7 @@ import com.tablecompanion.dice.Dice
 import com.tablecompanion.model.ApiError
 import com.tablecompanion.model.BestiaryEntryDto
 import com.tablecompanion.model.BookDto
+import com.tablecompanion.model.BookStudyDto
 import com.tablecompanion.model.CharacterDto
 import com.tablecompanion.model.ConditionDto
 import com.tablecompanion.model.DeviceSummary
@@ -433,8 +436,12 @@ fun Route.gmRoutes(api: Api) {
 
     get("/api/gm/books") {
         if (!call.requireGm(api)) return@get
+        val players = api.store.players.players(api.store.campaignId).filter { !it.revoked }
+        val allMarks = api.store.catalog.studyMarksForCampaign(api.store.campaignId)
         call.respond(api.store.catalog.booksAll(api.store.campaignId).map { row ->
             val item = AppJson.decodeFromString(BookItem.serializer(), row.dataJson)
+            val plan = StudyPlan.of(item)
+            val marksByPlayer = allMarks.filter { it.itemId == row.id }.groupBy { it.playerId }
             BookDto(
                 id = row.id,
                 title = item.title,
@@ -445,6 +452,24 @@ fun Route.gmRoutes(api: Api) {
                 setBonus = item.setBonus,
                 unlocked = false,
                 unlockedPlayerIds = api.store.catalog.unlockedPlayerIds(row.id),
+                trackable = plan != null,
+                studyVolumes = plan?.toDtos().orEmpty(),
+                studyCap = plan?.cap ?: 0,
+                studyByPlayer = if (plan == null) {
+                    emptyList()
+                } else {
+                    players.map { player ->
+                        val modes = marksByPlayer[player.id].orEmpty()
+                            .filter { mark -> plan.volumes.any { it.index == mark.volume } }
+                            .associate { it.volume to it.mode }
+                        BookStudyDto(
+                            playerId = player.id,
+                            realName = player.realName,
+                            read = modes.size,
+                            awarded = plan.awardedBy(modes),
+                        )
+                    }
+                },
             )
         })
     }

@@ -4,9 +4,13 @@ import com.tablecompanion.AppJson
 import com.tablecompanion.auth.Tokens
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import com.tablecompanion.books.StudyPlan
+import com.tablecompanion.books.toDtos
 import com.tablecompanion.csv.BestiaryRow
 import com.tablecompanion.csv.BookItem
 import com.tablecompanion.csv.ScriptoraItem
+import com.tablecompanion.db.ReferenceRow
+import com.tablecompanion.model.BookMarkDto
 import com.tablecompanion.dice.Dice
 import com.tablecompanion.dice.DiceSpec
 import com.tablecompanion.model.ApiError
@@ -309,19 +313,78 @@ fun Route.playerRoutes(api: Api) {
     get("/api/books") {
         val intent = call.requireIntent(api.store) ?: return@get
         val rows = api.store.catalog.booksForPlayer(api.store.campaignId, intent.player.id)
-        call.respond(rows.map { row ->
-            val item = AppJson.decodeFromString(BookItem.serializer(), row.dataJson)
-            BookDto(
-                id = row.id,
-                title = item.title,
-                author = item.author,
-                skills = item.skills,
-                volumes = item.volumes,
-                studyYield = item.studyYield,
-                setBonus = item.setBonus,
-                unlocked = true,
+        call.respond(rows.map { row -> playerBookDto(api, intent.player.id, row) })
+    }
+
+    // Marks one volume read for this player, solo or with the group, or clears the mark when
+    // the mode is null. A group read is declared to the party chat the first time it is set.
+    post("/api/books/study") {
+        val intent = call.requireIntent(api.store) ?: return@post
+        val body = call.receive<BookStudyBody>()
+        val mode = body.mode?.trim()?.takeIf { it.isNotEmpty() }
+        if (mode != null && mode !in StudyPlan.MODES) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Unknown study mode."))
+            return@post
+        }
+        val row = api.store.catalog.booksForPlayer(api.store.campaignId, intent.player.id)
+            .firstOrNull { it.id == body.itemId }
+        if (row == null) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("That book is not unlocked for you."))
+            return@post
+        }
+        val item = AppJson.decodeFromString(BookItem.serializer(), row.dataJson)
+        val plan = StudyPlan.of(item)
+        if (plan == null) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Study tracking is off for this book."))
+            return@post
+        }
+        val volume = plan.volumes.firstOrNull { it.index == body.volume }
+        if (volume == null) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("That volume is not in this book."))
+            return@post
+        }
+        val before = api.store.catalog.studyMarksFor(intent.player.id, row.id)
+            .firstOrNull { it.volume == body.volume }?.mode
+        // A group read must be declared to the table, so it follows the party chat rules: no
+        // declaration gets past a paused chat or a mute, and the record is left untouched.
+        val declaring = mode == StudyPlan.MODE_GROUP && before != StudyPlan.MODE_GROUP
+        if (declaring) {
+            if (api.session().partyChatPaused) {
+                call.respond(
+                    HttpStatusCode.Forbidden,
+                    ApiError("The GM has paused the party chat, so a group read cannot be declared right now."),
+                )
+                return@post
+            }
+            if (intent.player.partyMuted) {
+                call.respond(
+                    HttpStatusCode.Forbidden,
+                    ApiError("The GM muted you in the party chat, so a group read cannot be declared right now. Solo study still works."),
+                )
+                return@post
+            }
+        }
+        api.store.catalog.setBookStudy(intent.player.id, row.id, body.volume, mode)
+
+        if (declaring) {
+            val name = intent.character?.name?.takeIf { it.isNotBlank() } ?: intent.player.realName
+            val points = volume.groupPoints
+            val text = "$name studies \"${item.title}\", Volume ${volume.index} of ${plan.volumes.size} " +
+                "(${volume.label}) with the group. Group rate: +$points skill point${if (points == 1) "" else "s"}."
+            api.store.messages.send(
+                sessionId = api.session().id,
+                senderPlayerId = intent.player.id,
+                senderCharacterId = intent.character?.id,
+                audience = "player_to_party",
+                kind = null,
+                body = text,
+                recipientIds = emptyList(),
             )
-        })
+            api.alerts.chatMessage(intent.player.realName, text, false)
+            api.hub.emitAll("messages.changed", "messages")
+        }
+        api.hub.emitAll("reference.changed", "books")
+        call.respond(OkResponse())
     }
 
     get("/api/bestiary") {
@@ -508,6 +571,33 @@ fun com.tablecompanion.db.PlayerNoteRow.toDto() = PlayerNoteDto(
     revision = revision,
     updatedAt = updatedAt,
 )
+
+/** A player's view of a book: its text plus the volumes they have read and the points earned. */
+private fun playerBookDto(api: Api, playerId: Long, row: ReferenceRow): BookDto {
+    val item = AppJson.decodeFromString(BookItem.serializer(), row.dataJson)
+    val plan = StudyPlan.of(item)
+    // Marks for a volume the current text no longer has are left out, so they cannot award points.
+    val marks = if (plan == null) {
+        emptyList()
+    } else {
+        api.store.catalog.studyMarksFor(playerId, row.id).filter { mark -> plan.volumes.any { it.index == mark.volume } }
+    }
+    return BookDto(
+        id = row.id,
+        title = item.title,
+        author = item.author,
+        skills = item.skills,
+        volumes = item.volumes,
+        studyYield = item.studyYield,
+        setBonus = item.setBonus,
+        unlocked = true,
+        trackable = plan != null,
+        studyVolumes = plan?.toDtos().orEmpty(),
+        studyCap = plan?.cap ?: 0,
+        studyAwarded = plan?.awardedBy(marks.associate { it.volume to it.mode }) ?: 0,
+        studyMarks = marks.map { BookMarkDto(it.volume, it.mode, it.readAt) },
+    )
+}
 
 fun governingTrait(traits: Map<String, Int>, group: String): String {
     if (traits.isEmpty()) return group

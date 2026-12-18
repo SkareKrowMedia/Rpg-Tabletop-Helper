@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, clear, btn, chip, empty, toast } from '../ui.js';
+import { el, clear, btn, chip, empty, pill, toast } from '../ui.js';
 import { state } from '../state.js';
 
 export const id = 'books';
@@ -23,7 +23,7 @@ export async function context() {
   if (state.isGm) {
     return el('p', { class: 'meta', text: 'Unlock a book for a player and it appears in their Books. Unlocks belong to the player, so a new character keeps them.' });
   }
-  return el('p', { class: 'meta', text: 'You only see books the GM has unlocked for you. Locked books are not shown at all.' });
+  return el('p', { class: 'meta', text: 'You only see books the GM has unlocked for you. Mark each volume as you read it: solo earns the full rate, reading with the group earns half and tells the party.' });
 }
 
 function view(paint) {
@@ -79,6 +79,20 @@ function entryCard(entry, paint, haystack) {
   );
 
   if (state.isGm) {
+    if (entry.trackable && entry.studyByPlayer?.length) {
+      const progress = el('div', { class: 'item' }, [
+        el('p', {
+          class: 'meta',
+          text: `Study progress (cap ${entry.studyCap} skill points, ${entry.studyVolumes.length} volumes)`,
+        }),
+        ...entry.studyByPlayer.map((who) => el('p', {
+          class: 'meta',
+          text: `${who.realName}: ${who.read} of ${entry.studyVolumes.length} volumes, ${who.awarded} of ${entry.studyCap} skill points`,
+        })),
+      ]);
+      card.append(progress);
+    }
+
     const players = state.gm?.players.filter((player) => !player.revoked) ?? [];
     const unlocked = new Set(entry.unlockedPlayerIds ?? []);
     const chips = el('div', { class: 'checks' });
@@ -123,7 +137,57 @@ function entryCard(entry, paint, haystack) {
     );
 
     card.append(el('p', { class: 'meta', text: 'Unlocked for' }), chips);
+  } else {
+    card.append(studyPanel(entry, paint));
   }
 
   return card;
+}
+
+/** The player's study tracker: one row per volume with a solo and a group chip. */
+function studyPanel(entry, paint) {
+  const box = el('div', { class: 'item' });
+  if (!entry.trackable || !entry.studyVolumes?.length) {
+    box.append(el('p', {
+      class: 'meta',
+      text: 'Study tracking is off for this book: its volume breakdown and study yield could not be read.',
+    }));
+    return box;
+  }
+
+  const marks = new Map((entry.studyMarks ?? []).map((mark) => [mark.volume, mark.mode]));
+  box.append(
+    el('div', { class: 'badge-row' }, [
+      el('strong', { text: 'Study progress' }),
+      pill(`${entry.studyAwarded} of ${entry.studyCap} skill points`, 'accent'),
+      el('span', { class: 'meta', text: `${marks.size} of ${entry.studyVolumes.length} volumes read` }),
+    ]),
+    el('p', {
+      class: 'meta',
+      text: 'Solo earns the full rate. Reading with the group earns half, rounded down, and posts a declaration to the party chat. Tap a lit chip again to clear it.',
+    }),
+  );
+
+  for (const volume of entry.studyVolumes) {
+    const mode = marks.get(volume.index);
+    box.append(
+      el('div', { class: 'badge-row' }, [
+        el('span', { class: 'meta', text: `Vol ${volume.index} · ${volume.label}` }),
+        chip(`Solo +${volume.soloPoints}`, mode === 'solo', () => mark(entry, volume.index, mode === 'solo' ? null : 'solo', paint)),
+        chip(`Group +${volume.groupPoints}`, mode === 'group', () => mark(entry, volume.index, mode === 'group' ? null : 'group', paint)),
+      ]),
+    );
+  }
+  return box;
+}
+
+async function mark(entry, volume, mode, paint) {
+  try {
+    await api.studyBook({ itemId: entry.id, volume, mode });
+    entries = await api.books();
+    paint();
+    if (mode === 'group') toast('Group study declared to the party chat.');
+  } catch (error) {
+    toast(error.message);
+  }
 }

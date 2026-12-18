@@ -87,6 +87,7 @@ export const api = {
 
   scriptora: () => request('GET', '/api/scriptora'),
   books: () => request('GET', '/api/books'),
+  studyBook: (body) => request('POST', '/api/books/study', body),
   bestiary: () => request('GET', '/api/bestiary'),
   shops: () => request('GET', '/api/shops'),
 

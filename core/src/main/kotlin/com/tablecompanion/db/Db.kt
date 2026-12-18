@@ -200,6 +200,16 @@ abstract class Db(protected val path: Path) {
                 unlocked_at TEXT NOT NULL,
                 PRIMARY KEY(player_id, reference_item_id)
             )""",
+            // One row per volume a player has read. The key makes a volume count once, so the
+            // book's skill point cap cannot be passed by reading it again.
+            """CREATE TABLE IF NOT EXISTS book_study(
+                player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+                reference_item_id INTEGER NOT NULL REFERENCES reference_items(id) ON DELETE CASCADE,
+                volume INTEGER NOT NULL,
+                mode TEXT NOT NULL,
+                read_at TEXT NOT NULL,
+                PRIMARY KEY(player_id, reference_item_id, volume)
+            )""",
             """CREATE TABLE IF NOT EXISTS towns(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
