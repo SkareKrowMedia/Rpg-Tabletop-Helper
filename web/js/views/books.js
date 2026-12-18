@@ -80,11 +80,11 @@ function entryCard(entry, paint, haystack) {
 
   if (state.isGm) {
     if (entry.trackable && entry.studyByPlayer?.length) {
-      const progress = el('div', { class: 'item' }, [
-        el('p', {
-          class: 'meta',
-          text: `Study progress (cap ${entry.studyCap} skill points, ${entry.studyVolumes.length} volumes)`,
-        }),
+      const progress = el('div', { class: 'study-panel' }, [
+        el('div', { class: 'study-head' }, [
+          el('strong', { text: 'Study progress' }),
+          pill(`${entry.studyCap} skill point cap`, 'accent'),
+        ]),
         ...entry.studyByPlayer.map((who) => el('p', {
           class: 'meta',
           text: `${who.realName}: ${who.read} of ${entry.studyVolumes.length} volumes, ${who.awarded} of ${entry.studyCap} skill points`,
@@ -146,7 +146,7 @@ function entryCard(entry, paint, haystack) {
 
 /** The player's study tracker: one row per volume with a solo and a group chip. */
 function studyPanel(entry, paint) {
-  const box = el('div', { class: 'item' });
+  const box = el('div', { class: 'study-panel' });
   if (!entry.trackable || !entry.studyVolumes?.length) {
     box.append(el('p', {
       class: 'meta',
@@ -156,28 +156,31 @@ function studyPanel(entry, paint) {
   }
 
   const marks = new Map((entry.studyMarks ?? []).map((mark) => [mark.volume, mark.mode]));
+  const total = entry.studyVolumes.length;
   box.append(
-    el('div', { class: 'badge-row' }, [
+    el('div', { class: 'study-head' }, [
       el('strong', { text: 'Study progress' }),
-      pill(`${entry.studyAwarded} of ${entry.studyCap} skill points`, 'accent'),
-      el('span', { class: 'meta', text: `${marks.size} of ${entry.studyVolumes.length} volumes read` }),
+      pill(`${entry.studyAwarded} / ${entry.studyCap} skill points`, 'accent'),
+      el('span', { class: 'meta', text: `${marks.size} of ${total} volumes read` }),
     ]),
     el('p', {
       class: 'meta',
-      text: 'Solo earns the full rate. Reading with the group earns half, rounded down, and posts a declaration to the party chat. Tap a lit chip again to clear it.',
+      text: 'Solo earns the full rate. Group earns half, rounded down, and declares to the party chat. Tap a lit chip again to clear it.',
     }),
   );
 
+  const rows = el('div', { class: 'study-list' });
   for (const volume of entry.studyVolumes) {
     const mode = marks.get(volume.index);
-    box.append(
-      el('div', { class: 'badge-row' }, [
-        el('span', { class: 'meta', text: `Vol ${volume.index} · ${volume.label}` }),
+    rows.append(
+      el('div', { class: 'study-row' }, [
+        el('span', { class: 'study-name', text: `Vol ${volume.index} · ${volume.label}` }),
         chip(`Solo +${volume.soloPoints}`, mode === 'solo', () => mark(entry, volume.index, mode === 'solo' ? null : 'solo', paint)),
         chip(`Group +${volume.groupPoints}`, mode === 'group', () => mark(entry, volume.index, mode === 'group' ? null : 'group', paint)),
       ]),
     );
   }
+  box.append(rows);
   return box;
 }
 

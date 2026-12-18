@@ -327,6 +327,45 @@
   color: var(--ok);
 }
 
+/* ---------- book study tracker ---------- */
+
+.study-panel {
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.study-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.study-list {
+  display: grid;
+  gap: 0.1rem;
+  margin-top: 0.4rem;
+}
+
+.study-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.study-row:first-child {
+  border-top: 0;
+}
+
+.study-name {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
 /* ---------- content blocks ---------- */
 
 .section-head {
