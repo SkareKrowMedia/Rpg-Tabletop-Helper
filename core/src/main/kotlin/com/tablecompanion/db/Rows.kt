@@ -77,6 +77,24 @@ data class NoteRow(
     val updatedAt: String,
 )
 
+data class JourneyRow(
+    val id: Long,
+    val campaignId: Long,
+    val title: String,
+    val goal: String,
+    val reward: String,
+    val createdAt: String,
+    val updatedAt: String,
+)
+
+data class JourneyPartRow(
+    val id: Long,
+    val journeyId: Long,
+    val text: String,
+    val done: Boolean,
+    val sortOrder: Int,
+)
+
 data class PlayerNoteRow(
     val id: Long,
     val volumeId: Long?,

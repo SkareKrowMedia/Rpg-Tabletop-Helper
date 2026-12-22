@@ -14,6 +14,7 @@ Versions before 0.1.8 were built before this changelog existed.
 
 ### Added
 
+- **Journeys** tab: the GM posts a goal for the party, with parts (sub-quests), an optional reward line, and a checkbox per part that the GM ticks as the party finishes it. Players see the whole list and how far they have got.
 - `SECURITY.md`, `CONTRIBUTING.md`, `THIRD-PARTY-NOTICES.md` and this changelog.
 - A licence section in the README, and a provenance note for the sample data.
 

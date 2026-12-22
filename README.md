@@ -9,7 +9,8 @@ accounts, no pictures.
 ## Status
 
 - **Working now:** desktop host, HTTPS, join codes with GM approval, live messages, session notes,
-  private player notes, Scriptora unlocks, bestiary, towns and shops, server-side dice, GM theme.
+  party journeys, private player notes, Scriptora unlocks, bestiary, towns and shops, server-side
+  dice, GM theme.
 - **Android host and player:** the same app hosts on the tablet and serves this same UI from
   inside the APK, and it joins another host as a player. The three sample CSVs are seeded on first
   launch, never duplicated on restart, and hosting keeps running while the screen is off.
@@ -65,6 +66,11 @@ file described under **Your journal** below.
   chat or mute you in it; you still receive everything and can always whisper the GM or another
   player.
 - **Notes** - session notes the GM shares, read-only.
+- **Journeys** - the goals the GM has posted for the party. Each journey has a **goal**, an
+  optional **reward** line (for example `200 XP and the silver key`), and a list of **parts**
+  (sub-quests). The GM ticks a part when the party finishes it, so you can see where you are and
+  what is left. A journey with every part ticked is marked **complete**. The reward is
+  information only: the app does not add XP or items to your character.
 - **My Notes** - your journal: a shelf of volumes, one per campaign, kept apart from the session
   notes the GM shares. The current campaign's volume sits on top, and earlier campaigns stay
   underneath, readable and editable. Autosaved to the host as you type, exportable as Markdown, and
@@ -265,6 +271,10 @@ as themselves on a shared tablet.
 - **Messages** - send to everyone or to chosen players, with an optional tag (Info, Sensory,
   Status effect, Secret). Pause the party chat from the same panel.
 - **Notes** - visible to everyone, selected players, or you alone; pin the important ones.
+- **Journeys** - add a journey with a title, a goal, an optional reward line and its parts
+  (sub-quests). Tick a part's box when the party finishes it; tap it again to clear it. Players
+  see the whole list, the ticked boxes and the reward. Journeys belong to the campaign: archiving
+  a chapter keeps them, and clearing the table removes them.
 - **Scriptora** - unlock an entry for one player or everyone. Unlocks belong to the player, so a new
   character keeps them.
 - **Bestiary** - reveal monsters one at a time. Incomplete stubs stay hidden from players.

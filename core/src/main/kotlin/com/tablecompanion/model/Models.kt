@@ -73,6 +73,28 @@ data class NoteRequest(
     val pinned: Boolean = false,
 )
 
+// ---------- journeys ----------
+
+/** One part of a journey. The GM ticks it when the party finishes it. */
+@Serializable
+data class JourneyPartDto(
+    val id: Long,
+    val text: String,
+    val done: Boolean = false,
+)
+
+/** A goal the party works toward, with the parts that lead there and an optional reward line. */
+@Serializable
+data class JourneyDto(
+    val id: Long,
+    val title: String,
+    val goal: String = "",
+    val reward: String = "",
+    val parts: List<JourneyPartDto> = emptyList(),
+    val createdAt: String = "",
+    val updatedAt: String = "",
+)
+
 @Serializable
 data class PlayerNoteDto(
     val id: Long,

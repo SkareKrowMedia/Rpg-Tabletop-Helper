@@ -272,6 +272,44 @@ check "an unknown study mode is rejected" "400" "$(code -b "$PJAR" -X POST -H 'C
 check "a locked book cannot be studied" "400" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
   -d "{\"itemId\":$OTHER_BID,\"volume\":1,\"mode\":\"solo\"}" "$BASE/api/books/study")"
 
+echo "== journeys =="
+check "the player sees no journeys at first" "0" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "len(d)")"
+check "gm adds a journey" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"title":"Find the Sunken Crown","goal":"Reach the drowned shrine and bring the crown back.","reward":"200 XP and the silver key"}' "$BASE/api/gm/journeys")"
+check "a journey needs a goal" "400" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"title":"No goal","goal":""}' "$BASE/api/gm/journeys")"
+JOURNEYS="$(curl -sk -b "$GMJAR" "$BASE/api/gm/journeys")"
+JID="$(echo "$JOURNEYS" | pick "d[0]['id']")"
+check "the journey carries its reward line" "200 XP and the silver key" "$(echo "$JOURNEYS" | pick "d[0]['reward']")"
+check "the player sees the journey" "1" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "len(d)")"
+check "the player sees the goal" "Reach the drowned shrine and bring the crown back." "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "d[0]['goal']")"
+check "gm adds a part" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"text":"Question the ferryman at the old pier"}' "$BASE/api/gm/journeys/$JID/parts")"
+check "gm adds a second part" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"text":"Find the stair below the tide"}' "$BASE/api/gm/journeys/$JID/parts")"
+JOURNEYS="$(curl -sk -b "$GMJAR" "$BASE/api/gm/journeys")"
+PART1="$(echo "$JOURNEYS" | pick "d[0]['parts'][0]['id']")"
+check "both parts show for the player" "2" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "len(d[0]['parts'])")"
+check "a part starts unchecked" "0" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "1 if d[0]['parts'][0]['done'] else 0")"
+check "the player cannot tick a part" "403" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"value":true}' "$BASE/api/gm/journey-parts/$PART1/done")"
+check "gm ticks a part" "200" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"value":true}' "$BASE/api/gm/journey-parts/$PART1/done")"
+check "the player sees the tick" "1" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "1 if d[0]['parts'][0]['done'] else 0")"
+check "the second part stays open" "0" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "1 if d[0]['parts'][1]['done'] else 0")"
+check "a part needs text" "400" "$(code -b "$GMJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"text":"  "}' "$BASE/api/gm/journeys/$JID/parts")"
+check "the player cannot add a part" "403" "$(code -b "$PJAR" -X POST -H 'Content-Type: application/json' \
+  -d '{"text":"Sneak in"}' "$BASE/api/gm/journeys/$JID/parts")"
+check "gm edits the journey" "200" "$(code -b "$GMJAR" -X PUT -H 'Content-Type: application/json' \
+  -d '{"title":"Find the Sunken Crown","goal":"Reach the drowned shrine, bring the crown back safe.","reward":""}' "$BASE/api/gm/journeys/$JID")"
+check "the edit reaches the player" "Reach the drowned shrine, bring the crown back safe." "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "d[0]['goal']")"
+check "a cleared reward line is gone" "" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "d[0]['reward']")"
+check "gm removes a part" "200" "$(code -b "$GMJAR" -X DELETE "$BASE/api/gm/journey-parts/$PART1")"
+check "the removed part is gone" "1" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "len(d[0]['parts'])")"
+check "gm deletes the journey" "200" "$(code -b "$GMJAR" -X DELETE "$BASE/api/gm/journeys/$JID")"
+check "the player sees no journey after the delete" "0" "$(curl -sk -b "$PJAR" "$BASE/api/journeys" | pick "len(d)")"
+
 echo
 echo "passed: $pass   failed: $fail"
 rm -rf "$TMP"

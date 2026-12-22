@@ -44,6 +44,12 @@ data class NoteIdBody(val noteId: Long)
 @Serializable
 data class DiceSpecBody(val count: Int = 1, val sides: Int = 20, val modifier: Int = 0)
 
+@Serializable
+data class JourneyRequest(val title: String = "", val goal: String = "", val reward: String = "")
+
+@Serializable
+data class JourneyPartBody(val text: String = "")
+
 /** Mark a book volume as read solo or with the group; a null mode clears the mark. */
 @Serializable
 data class BookStudyBody(val itemId: Long, val volume: Int, val mode: String? = null)

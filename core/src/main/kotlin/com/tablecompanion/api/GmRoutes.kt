@@ -54,6 +54,8 @@ private val GM_AUDIENCES = setOf("gm_to_all", "gm_to_player")
 private val GM_KINDS = setOf("Info", "Sensory", "Status effect", "Secret")
 private val CONDITION_KINDS = setOf("blessing", "curse")
 private const val MAX_CONDITIONS = 60
+private const val MAX_JOURNEYS = 50
+private const val MAX_JOURNEY_PARTS = 30
 private val DEBUG_COLORS = Regex("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 private val SAFE_FONTS = setOf(
     "Georgia, serif",
@@ -385,6 +387,127 @@ fun Route.gmRoutes(api: Api) {
             ?: return@delete call.respond(HttpStatusCode.BadRequest, ApiError("Bad note id"))
         api.store.notes.delete(noteId)
         api.hub.emitAll("notes.changed", "notes")
+        call.respond(OkResponse())
+    }
+
+    // ---------- journeys ----------
+
+    get("/api/gm/journeys") {
+        if (!call.requireGm(api)) return@get
+        call.respond(journeysFor(api))
+    }
+
+    post("/api/gm/journeys") {
+        if (!call.requireGm(api)) return@post
+        val body = call.receive<JourneyRequest>()
+        val title = body.title.trim().take(120)
+        val goal = body.goal.trim().take(1000)
+        if (title.isEmpty()) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Give the journey a title."))
+            return@post
+        }
+        if (goal.isEmpty()) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Give the journey a goal. The party needs to know where it leads."))
+            return@post
+        }
+        if (api.store.journeys.journeys(api.store.campaignId).size >= MAX_JOURNEYS) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("The journey list is capped at $MAX_JOURNEYS entries."))
+            return@post
+        }
+        val id = api.store.journeys.create(
+            api.store.campaignId,
+            title,
+            goal,
+            body.reward.trim().take(300),
+        )
+        api.hub.emitAll("journeys.changed", "journeys")
+        call.respond(OkResponse(message = id.toString()))
+    }
+
+    put("/api/gm/journeys/{id}") {
+        if (!call.requireGm(api)) return@put
+        val journeyId = call.parameters["id"]?.toLongOrNull()
+            ?: return@put call.respond(HttpStatusCode.BadRequest, ApiError("Bad journey id"))
+        val journey = api.store.journeys.journey(journeyId)
+        if (journey == null || journey.campaignId != api.store.campaignId) {
+            return@put call.respond(HttpStatusCode.NotFound, ApiError("That journey is gone."))
+        }
+        val body = call.receive<JourneyRequest>()
+        val title = body.title.trim().take(120)
+        val goal = body.goal.trim().take(1000)
+        if (title.isEmpty()) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Give the journey a title."))
+            return@put
+        }
+        if (goal.isEmpty()) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Give the journey a goal. The party needs to know where it leads."))
+            return@put
+        }
+        api.store.journeys.update(journeyId, title, goal, body.reward.trim().take(300))
+        api.hub.emitAll("journeys.changed", "journeys")
+        call.respond(OkResponse())
+    }
+
+    delete("/api/gm/journeys/{id}") {
+        if (!call.requireGm(api)) return@delete
+        val journeyId = call.parameters["id"]?.toLongOrNull()
+            ?: return@delete call.respond(HttpStatusCode.BadRequest, ApiError("Bad journey id"))
+        val journey = api.store.journeys.journey(journeyId)
+        if (journey == null || journey.campaignId != api.store.campaignId) {
+            return@delete call.respond(HttpStatusCode.NotFound, ApiError("That journey is gone."))
+        }
+        api.store.journeys.delete(journeyId)
+        api.hub.emitAll("journeys.changed", "journeys")
+        call.respond(OkResponse())
+    }
+
+    post("/api/gm/journeys/{id}/parts") {
+        if (!call.requireGm(api)) return@post
+        val journeyId = call.parameters["id"]?.toLongOrNull()
+            ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("Bad journey id"))
+        val journey = api.store.journeys.journey(journeyId)
+        if (journey == null || journey.campaignId != api.store.campaignId) {
+            return@post call.respond(HttpStatusCode.NotFound, ApiError("That journey is gone."))
+        }
+        val body = call.receive<JourneyPartBody>()
+        val text = body.text.trim().take(160)
+        if (text.isEmpty()) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("Write what this part of the journey is."))
+            return@post
+        }
+        if (api.store.journeys.countParts(journeyId) >= MAX_JOURNEY_PARTS) {
+            call.respond(HttpStatusCode.BadRequest, ApiError("A journey is capped at $MAX_JOURNEY_PARTS parts."))
+            return@post
+        }
+        val id = api.store.journeys.addPart(journeyId, text)
+        api.hub.emitAll("journeys.changed", "journeys")
+        call.respond(OkResponse(message = id.toString()))
+    }
+
+    post("/api/gm/journey-parts/{id}/done") {
+        if (!call.requireGm(api)) return@post
+        val partId = call.parameters["id"]?.toLongOrNull()
+            ?: return@post call.respond(HttpStatusCode.BadRequest, ApiError("Bad part id"))
+        val journey = api.store.journeys.journeyOfPart(partId)
+        if (journey == null || journey.campaignId != api.store.campaignId) {
+            return@post call.respond(HttpStatusCode.NotFound, ApiError("That part is gone."))
+        }
+        val body = call.receive<ToggleBody>()
+        api.store.journeys.setPartDone(partId, body.value)
+        api.hub.emitAll("journeys.changed", "journeys")
+        call.respond(OkResponse())
+    }
+
+    delete("/api/gm/journey-parts/{id}") {
+        if (!call.requireGm(api)) return@delete
+        val partId = call.parameters["id"]?.toLongOrNull()
+            ?: return@delete call.respond(HttpStatusCode.BadRequest, ApiError("Bad part id"))
+        val journey = api.store.journeys.journeyOfPart(partId)
+        if (journey == null || journey.campaignId != api.store.campaignId) {
+            return@delete call.respond(HttpStatusCode.NotFound, ApiError("That part is gone."))
+        }
+        api.store.journeys.deletePart(partId)
+        api.hub.emitAll("journeys.changed", "journeys")
         call.respond(OkResponse())
     }
 

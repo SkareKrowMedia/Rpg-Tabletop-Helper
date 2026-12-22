@@ -79,6 +79,7 @@ export const api = {
   markRead: (id) => request('POST', `/api/messages/${id}/read`),
 
   notes: () => request('GET', '/api/notes'),
+  journeys: () => request('GET', '/api/journeys'),
   journal: () => request('GET', '/api/me/journal'),
   createMyNote: (title, body) => request('POST', '/api/me/notes', { title, body, revision: 1 }),
   importJournal: (payload) => request('POST', '/api/me/journal/import', payload),
@@ -120,6 +121,14 @@ export const api = {
     createNote: (body) => request('POST', '/api/gm/notes', body),
     updateNote: (id, body) => request('PUT', `/api/gm/notes/${id}`, body),
     deleteNote: (id) => request('DELETE', `/api/gm/notes/${id}`),
+
+    journeys: () => request('GET', '/api/gm/journeys'),
+    createJourney: (body) => request('POST', '/api/gm/journeys', body),
+    updateJourney: (id, body) => request('PUT', `/api/gm/journeys/${id}`, body),
+    deleteJourney: (id) => request('DELETE', `/api/gm/journeys/${id}`),
+    addJourneyPart: (id, text) => request('POST', `/api/gm/journeys/${id}/parts`, { text }),
+    setJourneyPartDone: (id, value) => request('POST', `/api/gm/journey-parts/${id}/done`, { value }),
+    deleteJourneyPart: (id) => request('DELETE', `/api/gm/journey-parts/${id}`),
 
     scriptora: () => request('GET', '/api/gm/scriptora'),
     unlock: (body) => request('POST', '/api/gm/scriptora/unlock', body),

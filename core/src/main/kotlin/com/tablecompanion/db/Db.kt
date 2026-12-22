@@ -157,6 +157,26 @@ abstract class Db(protected val path: Path) {
                 player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
                 PRIMARY KEY(note_id, player_id)
             )""",
+            // A journey is a campaign goal the GM posts for the table. Its parts are the smaller
+            // steps the GM ticks off as the party finishes them.
+            """CREATE TABLE IF NOT EXISTS journeys(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+                title TEXT NOT NULL,
+                goal TEXT NOT NULL DEFAULT '',
+                reward TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )""",
+            """CREATE TABLE IF NOT EXISTS journey_parts(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                journey_id INTEGER NOT NULL REFERENCES journeys(id) ON DELETE CASCADE,
+                text TEXT NOT NULL,
+                done INTEGER NOT NULL DEFAULT 0,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                done_at TEXT,
+                created_at TEXT NOT NULL
+            )""",
             """CREATE TABLE IF NOT EXISTS player_notes(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
@@ -266,6 +286,7 @@ abstract class Db(protected val path: Path) {
             "CREATE INDEX IF NOT EXISTS idx_town_shops ON shops(town_id)",
             "CREATE INDEX IF NOT EXISTS idx_shop_items ON shop_items(shop_id)",
             "CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id)",
+            "CREATE INDEX IF NOT EXISTS idx_journey_parts ON journey_parts(journey_id)",
             "CREATE INDEX IF NOT EXISTS idx_characters_player ON characters(player_id)",
         )
     }

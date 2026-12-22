@@ -8,7 +8,7 @@
  * Bump the version when the shell file list changes.
  */
 
-const SHELL = 'tc-shell-v19';
+const SHELL = 'tc-shell-v20';
 const DATA = 'tc-data-v3';
 
 // The reference sections a phone should keep reading at a table with no Wi-Fi.
@@ -41,6 +41,7 @@ const SHELL_FILES = [
   '/js/ui.js',
   '/js/views/messages.js',
   '/js/views/notes.js',
+  '/js/views/journeys.js',
   '/js/views/mynotes.js',
   '/js/views/character.js',
   '/js/views/scriptora.js',

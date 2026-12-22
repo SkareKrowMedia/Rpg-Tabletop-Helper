@@ -14,6 +14,7 @@ import { alertsBlocked, alertsEnabled, alertsSupported, checkAlerts, initCues, m
 
 import * as messages from './views/messages.js';
 import * as notes from './views/notes.js';
+import * as journeys from './views/journeys.js';
 import * as mynotes from './views/mynotes.js';
 import * as character from './views/character.js';
 import * as scriptora from './views/scriptora.js';
@@ -23,7 +24,7 @@ import * as shops from './views/shops.js';
 import * as dice from './views/dice.js';
 import * as setup from './views/setup.js';
 
-const VIEWS = [messages, notes, mynotes, character, scriptora, books, bestiary, shops, dice, setup];
+const VIEWS = [messages, notes, journeys, mynotes, character, scriptora, books, bestiary, shops, dice, setup];
 
 const screens = {
   boot: document.getElementById('boot'),
@@ -216,6 +217,7 @@ function primeReference() {
 const TILE_ICONS = {
   messages: '<path d="M4 5.5h16v10H9.5L5 19z"/>',
   notes: '<path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9.5 9h5M9.5 12.5h5M9.5 16h3"/>',
+  journeys: '<path d="M5.5 20V4.5"/><path d="M5.5 5h11.5l-2.2 3.5 2.2 3.5H5.5"/>',
   mynotes: '<path d="M4.5 19.5h4l9-9-4-4-9 9z"/><path d="M13 7l1.5-1.5 4 4L17 11"/>',
   character: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/>',
   scriptora: '<path d="M12 6.5c-2-1.5-4.5-2-7.5-2v13c3 0 5.5.5 7.5 2 2-1.5 4.5-2 7.5-2v-13c-3 0-5.5.5-7.5 2z"/><path d="M12 6.5v13"/>',

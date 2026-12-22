@@ -19,6 +19,8 @@ import com.tablecompanion.model.BookDto
 import com.tablecompanion.model.DiceRollDto
 import com.tablecompanion.model.DiceRequest
 import com.tablecompanion.model.JoinAccepted
+import com.tablecompanion.model.JourneyDto
+import com.tablecompanion.model.JourneyPartDto
 import com.tablecompanion.model.MessageDto
 import com.tablecompanion.model.NewCharacterBody
 import com.tablecompanion.model.NoteDto
@@ -152,6 +154,14 @@ fun Route.playerRoutes(api: Api) {
                 updatedAt = row.updatedAt,
             )
         })
+    }
+
+    // ---------- journeys ----------
+
+    // The GM posts a journey for the table; every player at the table reads the same list.
+    get("/api/journeys") {
+        val intent = call.requireIntent(api.store) ?: return@get
+        call.respond(journeysFor(api))
     }
 
     // ---------- private player journal ----------
@@ -507,6 +517,22 @@ fun Route.playerRoutes(api: Api) {
 }
 
 // ---------- shared mapping helpers ----------
+
+/** Every journey in this campaign with its parts, for the GM console and for players. */
+fun journeysFor(api: Api): List<JourneyDto> {
+    val parts = api.store.journeys.partsForCampaign(api.store.campaignId).groupBy { it.journeyId }
+    return api.store.journeys.journeys(api.store.campaignId).map { journey ->
+        JourneyDto(
+            id = journey.id,
+            title = journey.title,
+            goal = journey.goal,
+            reward = journey.reward,
+            parts = parts[journey.id].orEmpty().map { JourneyPartDto(it.id, it.text, it.done) },
+            createdAt = journey.createdAt,
+            updatedAt = journey.updatedAt,
+        )
+    }
+}
 
 fun Api.recentRolls(includeGm: Boolean = true): List<DiceRollDto> =
     store.dice.recent(session().id, includeGm = includeGm).map { row ->

@@ -8,6 +8,7 @@ class Store(private val db: Db, campaignName: String, sessionName: String) {
     val players = PlayerStore(db)
     val messages = MessageStore(db)
     val notes = NoteStore(db)
+    val journeys = JourneyStore(db)
     val catalog = CatalogStore(db)
     val dice = DiceStore(db)
     val conditions = ConditionStore(db)
@@ -63,6 +64,8 @@ class Store(private val db: Db, campaignName: String, sessionName: String) {
         clearChatAndRolls(session)
         session.update("DELETE FROM note_visibility WHERE note_id IN (SELECT id FROM notes WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM notes WHERE campaign_id = ?", campaign)
+        session.update("DELETE FROM journey_parts WHERE journey_id IN (SELECT id FROM journeys WHERE campaign_id = ?)", campaign)
+        session.update("DELETE FROM journeys WHERE campaign_id = ?", campaign)
         session.update("DELETE FROM player_notes WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM journal_volumes WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
         session.update("DELETE FROM book_study WHERE player_id IN (SELECT id FROM players WHERE campaign_id = ?)", campaign)
@@ -82,8 +85,8 @@ class Store(private val db: Db, campaignName: String, sessionName: String) {
     /**
      * "Archive and start a new chapter": backs up first (the route does that), then archives
      * the chat log, GM notes and dice rolls of this session. Players, characters, their private
-     * journals, unlocks, towns and shops carry over — only the session's shared output is
-     * cleared and a fresh join code is minted.
+     * journals, unlocks, towns, shops and journeys carry over — only the session's shared
+     * output is cleared and a fresh join code is minted.
      */
     fun archiveSession(): Archived = db.tx { session ->
         val archived = Archived(
