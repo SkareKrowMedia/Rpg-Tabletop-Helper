@@ -18,7 +18,7 @@ application {
 dependencies {
     implementation(project(":core"))
     implementation("io.ktor:ktor-server-netty:3.2.3")
-    implementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
     implementation("ch.qos.logback:logback-classic:1.5.6")
 }
 
